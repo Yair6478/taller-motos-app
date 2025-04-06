@@ -42,11 +42,17 @@ header {
   white-space: nowrap;
 }
 
+nav {
+  display: flex; /* Añadido para alinear los enlaces */
+  align-items: center; /* Añadido para alinear verticalmente */
+}
+
 nav a {
   color: white;
   text-decoration: none;
-  margin: 0 15px;
+  margin: 0 15px; /* Ajustado para espaciado */
   transition: color 0.3s ease;
+  white-space: nowrap; /* Evita el salto de línea */
 }
 
 nav a:hover {
@@ -386,10 +392,6 @@ nav a:hover {
   transition: color 0.3s ease;
 }
 
-.social-icon:hover {
-  color: #ff6600;
-}
-
 .social-icon.fa-twitter::before {
   content: "\f16d";
 }
@@ -518,7 +520,70 @@ nav a:hover {
 /* Estilos para el icono de X (x.jpeg) */
 .x-icon {
   width: 30px; /* Ajusta el tamaño según sea necesario */
-  height: 30px; /* Ajusta el tamaño según sea necesario */
-  vertical-align: middle; /* Alinea el icono verticalmente */
-  margin: 0 10px;
+  height: 30px; /* Ajusta el tamaño */
 }
+
+/* --- Estilos Adicionales para Formularios de Servicio (Integrados y Corregidos) --- */
+body#mantenimiento-form,
+body#cda-form,
+body#electricas-form {
+  display: flex;
+  justify-content: center;
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  line-height: 1.6;
+}
+
+.container#mantenimiento-container,
+.container#cda-container,
+.container#electricas-container {
+  width: 90%;
+  max-width: 800px;
+  margin: 50px auto;
+  padding: 30px;
+  background-color: #fff;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+  text-align: left;
+}
+
+#mantenimiento-form h1,
+#cda-form h1,
+#electricas-form h1 {
+  color: #333;
+  text-align: center;
+  margin-bottom: 30px;
+  font-size: 2.0em;
+}
+
+#mantenimiento-form .service-description,
+#cda-form .service-description,
+#electricas-form .service-description {
+  background-color: #f9f9f9;
+  padding: 20px;
+  border-radius: 6px;
+  margin-bottom: 25px;
+}
+
+#mantenimiento-form .service-description h2,
+#cda-form .service-description h2,
+#electricas-form .service-description h2 {
+  color: #ff6600;
+  margin-top: 0;
+  margin-bottom: 15px;
+  font-size: 1.4em;
+}
+
+#mantenimiento-form .service-description ul,
+#cda-form .service-description ul,
+#electricas-form .service-description ul {
+  list-style: none;
+  padding: 0;
+  padding-left: 20px;
+  color: #666;
+  margin-bottom: 15px;
+}
+

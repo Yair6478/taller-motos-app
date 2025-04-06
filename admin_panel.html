@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Kike's Motos</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .admin-container {
+            width: 80%;
+            margin: 50px auto;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .admin-container h2 {
+            color: #333;
+            margin-bottom: 20px;
+        }
+        .admin-options {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 30px;
+        }
+        .admin-option {
+            background-color: #e0e0e0;
+            padding: 15px 20px;
+            border-radius: 5px;
+            text-decoration: none;
+            color: #333;
+            transition: background-color 0.3s ease;
+        }
+        .admin-option:hover {
+            background-color: #d0d0d0;
+        }
+    </style>
+</head>
+<body>
+    <div class="admin-container">
+        <h2>Panel de Administración</h2>
+        <p>Bienvenido, Administrador.</p>
+        <div class="admin-options">
+            <a href="#" class="admin-option">Ver Citas Agendadas</a>
+            <a href="#" class="admin-option">Registrar Nuevo Servicio</a>
+            <a href="#" class="admin-option">Consultar Historial de Motos</a>
+        </div>
+        <p style="margin-top: 30px;"><a href="index.html">Volver al Sitio Principal</a></p>
+    </div>
+</body>
+</html>

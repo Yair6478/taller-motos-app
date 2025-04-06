@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kike's Motos - Agendar Cita Reparaciones Eléctricas</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body id="electricas-form">
+    <div class="container" id="electricas-container">
+        <h1>Agendar Cita - Reparaciones Eléctricas</h1>
+        <div class="service-description">
+            <h2>Soluciones Expertas en Reparaciones Eléctricas para tu Moto</h2>
+            <p>En Kike's Motos, contamos con técnicos especializados en la detección y solución de todo tipo de problemas eléctricos en motocicletas. Algunos de los servicios que ofrecemos incluyen:</p>
+            <ul>
+                <li>Diagnóstico y reparación de fallas en el sistema de encendido.</li>
+                <li>Reparación y reemplazo de luces (faros, stop, direccionales).</li>
+                <li>Solución de problemas con la batería y el sistema de carga (alternador, regulador).</li>
+                <li>Reparación de cableado y conectores.</li>
+                <li>Diagnóstico y reparación de problemas con el motor de arranque.</li>
+                <li>Instalación de accesorios eléctricos (alarmas, luces adicionales, etc.).</li>
+            </ul>
+            <p>Confía en nuestra experiencia para solucionar cualquier falla eléctrica que presente tu moto de manera eficiente y segura.</p>
+        </div>
+        <form id="citaForm">
+            <div class="form-group">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" name="telefono" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha:</label>
+                <select id="fecha" name="fecha" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="hora">Hora:</label>
+                <select id="hora" name="hora" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="mensaje">Mensaje:</label>
+                <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
+                <span class="error-message"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Agendar</button>
+        </form>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

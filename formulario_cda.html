@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kike's Motos - Agendar Cita Alistamiento para CDA</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body id="cda-form">
+    <div class="container" id="cda-container">
+        <h1>Agendar Cita - Alistamiento para CDA</h1>
+        <div class="service-description">
+            <h2>Prepara tu moto para la Revisión Técnico-Mecánica (CDA)</h2>
+            <p>Nuestro servicio de Alistamiento para CDA te ayuda a asegurar que tu motocicleta cumpla con todos los requisitos necesarios para pasar la Revisión Técnico-Mecánica sin contratiempos. Incluimos la revisión y ajuste de:</p>
+            <ul>
+                <li>Sistema de luces (intensidad, alineación, funcionamiento).</li>
+                <li>Sistema de frenos (eficiencia de frenado, fugas).</li>
+                <li>Llantas (profundidad de la banda de rodadura, estado general).</li>
+                <li>Niveles de emisiones contaminantes.</li>
+                <li>Nivel de ruido.</li>
+                <li>Elementos de seguridad (espejos, bocina).</li>
+                <li>Suspensión (fugas, funcionamiento).</li>
+                <li>Dirección (holguras).</li>
+                <li>Estado general del chasis.</li>
+            </ul>
+            <p>Con nuestro alistamiento, aumentarás significativamente las posibilidades de que tu moto pase la revisión a la primera.</p>
+        </div>
+        <form id="citaForm">
+            <div class="form-group">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" name="telefono" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha:</label>
+                <select id="fecha" name="fecha" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="hora">Hora:</label>
+                <select id="hora" name="hora" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="mensaje">Mensaje:</label>
+                <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
+                <span class="error-message"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Agendar</button>
+        </form>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>

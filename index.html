@@ -3,10 +3,33 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kike's Motos</title>
+    <title>Kike's Motos - Taller de Motos</title>
     <link rel="stylesheet" href="styles.css">
-    <script src="js/script.js" defer></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        /* Estilos para el botón de WhatsApp fijo */
+        .whatsapp-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000; /* Asegura que esté por encima de otros elementos */
+            background-color: #25d366; /* Color de WhatsApp */
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            text-decoration: none;
+            font-size: 24px;
+            box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .whatsapp-button:hover {
+            background-color: #128c7e;
+        }
+    </style>
 </head>
 <body>
     <header>
@@ -16,12 +39,13 @@
                 <h1>Kike's Motos</h1>
             </div>
             <nav>
+                <a href="index.html">Inicio</a>
                 <a href="#services">Nuestros Servicios</a>
-                <a href="#appointment">Agendar Cita</a>
                 <a href="#about">Sobre Nosotros</a>
-                <a href="#contact">Contáctanos</a>
                 <a href="#testimonials">Testimonios</a>
-                <a href="#gallery">Clientes Satisfechos</a>
+                <a href="#gallery">Galería</a>
+                <a href="#contact">Contáctenos</a>
+                <a href="#appointment">Agendar Cita</a>
             </nav>
         </div>
     </header>
@@ -29,9 +53,9 @@
     <main>
         <section class="hero">
             <div class="container hero-container">
-                <h1>Bienvenidos a Kike's Motos</h1>
-                <p>Tu taller de confianza para el cuidado de tu moto.</p>
-                <a href="#appointment" class="btn btn-primary">Agendar Cita</a>
+                <h1>Tu moto en las mejores manos</h1>
+                <p>En Kike's Motos, nos apasionan las motos y nos encanta mantenerlas en perfecto estado.</p>
+                <a href="#services" class="btn">Ver Servicios</a>
             </div>
         </section>
 
@@ -42,67 +66,21 @@
                 <h3>Mantenimiento Preventivo</h3>
                 <p>Aseguramos que tu moto esté en óptimas condiciones.</p>
                 <p>Precio: $50.000</p>
-                <a href="servicio_mantenimiento.html" class="btn btn-details">Ver detalles</a>
+                <a href="formulario_mantenimiento.html" class="btn-details">Ver detalles</a>
             </div>
             <div class="service-box">
                 <img src="assets/images/cda.jpeg" alt="Alistamiento para CDA">
                 <h3>Alistamiento para CDA</h3>
-                <p>Preparamos tu moto para revisión técnica.</p>
+                <p>Preparamos tu moto para la revisión técnica.</p>
                 <p>Precio: $80.000</p>
-                <a href="servicio_cda.html" class="btn btn-details">Ver detalles</a>
+                <a href="formulario_cda.html" class="btn-details">Ver detalles</a>
             </div>
             <div class="service-box">
                 <img src="assets/images/Electrico.jpeg" alt="Reparaciones Eléctricas">
                 <h3>Reparaciones Eléctricas</h3>
                 <p>Solucionamos problemas eléctricos de tu moto.</p>
                 <p>Precio: $100.000</p>
-                <a href="servicio_electricas.html" class="btn btn-details">Ver detalles</a>
-            </div>
-        </section>
-
-        <section id="appointment" class="appointment container">
-            <h2>Agendar Cita</h2>
-            <form id="form-agendar">
-                <div class="form-group">
-                    <label for="nombre">Nombre:</label>
-                    <input type="text" id="nombre" name="nombre" required>
-                    <span class="error-message"></span>
-                </div>
-                <div class="form-group">
-                    <label for="email">Email:</label>
-                    <input type="email" id="email" name="email" required>
-                    <span class="error-message"></span>
-                </div>
-                <div class="form-group">
-                    <label for="telefono">Teléfono:</label>
-                    <input type="tel" id="telefono" name="telefono" required>
-                    <span class="error-message"></span>
-                </div>
-                <div class="form-group">
-                    <label for="fecha">Fecha:</label>
-                    <input type="date" id="fecha" name="fecha" required>
-                    <span class="error-message"></span>
-                </div>
-                <div class="form-group">
-                    <label for="hora">Hora:</label>
-                    <input type="time" id="hora" name="hora" required>
-                    <span class="error-message"></span>
-                </div>
-                <div class="form-group">
-                    <label for="mensaje">Mensaje:</label>
-                    <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
-                    <span class="error-message"></span>
-                </div>
-                <button type="submit" class="btn btn-primary">Agendar</button>
-            </form>
-            <div id="ventana-confirmacion" style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); background-color: white; padding: 20px; border: 1px solid black;">
-                <h2>Confirmar Cita</h2>
-                <div id="datos-cita"></div>
-                <div style="text-align: right;">
-                    <button id="btn-confirmar">Confirmar</button>
-                    <button id="btn-cancelar">Cancelar</button>
-                    <button id="btn-modificar">Modificar</button>
-                </div>
+                <a href="formulario_electricas.html" class="btn-details">Ver detalles</a>
             </div>
         </section>
 
@@ -110,15 +88,11 @@
             <h2>Sobre Nosotros</h2>
             <div class="about-content">
                 <div class="about-image">
-                    <img src="assets/images/taller.jpeg" alt="Taller Kike's Motos">
+                    <img src="assets/images/reparacion.jpeg" alt="Taller de Motos">
                 </div>
                 <div class="about-text">
-                    <p>En Kike's Motos, somos un taller especializado en el cuidado y mantenimiento de motocicletas.
-                        Contamos con un equipo de mecánicos altamente calificados y apasionados por las motos.
-                        Nuestro objetivo es brindar un servicio de calidad y confianza a nuestros clientes.</p>
-                    <p>Ofrecemos una amplia gama de servicios, desde el mantenimiento preventivo hasta las reparaciones
-                        más complejas. Nos aseguramos de utilizar repuestos de alta calidad y las últimas tecnologías
-                        para garantizar el óptimo rendimiento de tu moto.</p>
+                    <p>En Kike's Motos, somos un taller especializado en el mantenimiento y reparación de motos. Contamos con un equipo de mecánicos expertos que se encargarán de dejar tu moto en perfecto estado.</p>
+                    <p>Nos apasionan las motos y nos encanta brindar un servicio de calidad a nuestros clientes. Nos esforzamos por ofrecer un servicio personalizado y adaptado a las necesidades de cada cliente.</p>
                 </div>
             </div>
         </section>
@@ -127,30 +101,34 @@
             <h2>Testimonios</h2>
             <div class="testimonial-grid">
                 <div class="testimonial-item">
-                    <p>"Excelente servicio, muy profesionales y rápidos. Mi moto quedó como nueva."</p>
+                    <p>Excelente servicio, mi moto quedó como nueva.</p>
                     <p class="testimonial-author">- Juan Pérez</p>
                 </div>
                 <div class="testimonial-item">
-                    <p>"Recomendado al 100%. El personal es muy amable y el trabajo es de primera."</p>
-                    <p class="testimonial-author">- María Rodríguez</p>
+                    <p>Muy profesionales y amables, los recomiendo.</p>
+                    <p class="testimonial-author">- María Gómez</p>
+                </div>
+                <div class="testimonial-item">
+                    <p>El mejor taller de motos de la ciudad.</p>
+                    <p class="testimonial-author">- Carlos Rodríguez</p>
                 </div>
             </div>
         </section>
 
         <section id="gallery" class="gallery container">
-            <h2>Clientes Satisfechos</h2>
+            <h2>Galería</h2>
             <div class="gallery-grid">
                 <div class="gallery-item">
-                    <img src="assets/images/llantas.jpeg" alt="Moto llantas">
-                    <p>Cambio de llantas y alineación.</p>
+                    <img src="assets/images/reparada.jpeg" alt="Moto Reparada">
+                    <p>Reparación de motor</p>
                 </div>
                 <div class="gallery-item">
-                    <img src="assets/images/reparacion.jpeg" alt="Moto motor reparación">
-                    <p>Alistamiento y ajuste de motor.</p>
+                    <img src="assets/images/llantas.jpeg" alt="Cambio de Llantas">
+                    <p>Cambio de llantas</p>
                 </div>
                 <div class="gallery-item">
-                    <img src="assets/images/reparada.jpeg" alt="Moto reparada">
-                    <p>Reparación de motor completa.</p>
+                    <img src="assets/images/Electrico.jpeg" alt="Reparación Eléctrica">
+                    <p>Reparación eléctrica</p>
                 </div>
             </div>
         </section>
@@ -173,17 +151,20 @@
             </div>
         </div>
         <div class="social-icons">
-            <a href="#"><i class="fab fa-facebook-f"></i></a>
-            <a href="#"><img src="assets/images/x.jpeg" alt="X (Twitter)" class="x-icon"></a>
-            <a href="#"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.facebook.com/tukikemotos" target="_blank"><i class="fab fa-facebook"></i></a>
+            <a href="https://www.instagram.com/tukikemotos" target="_blank"><i class="fab fa-instagram"></i></a>
+            <a href="https://twitter.com/tukikemotos" target="_blank"><i class="fab fa-twitter"></i></a>
         </div>
-        <p>&copy; 2024 Kike's Motos. Todos los derechos reservados.</p>
     </footer>
 
-    <div class="whatsapp-float">
-        <a href="https://wa.me/313 2575034" target="_blank">
-            <i class="fab fa-whatsapp"></i> WhatsApp
-        </a>
+    <div style="text-align: center; margin-top: 10px; font-size: 0.8em;">
+        <a href="login.html" style="color: #555; text-decoration: none;">Acceso Personal</a>
     </div>
+
+    <a href="https://wa.me/573001234567" class="whatsapp-button" target="_blank">
+        <i class="fab fa-whatsapp"></i>
+    </a>
+
+    <script src="script.js"></script>
 </body>
 </html>
