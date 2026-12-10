@@ -610,6 +610,8 @@ class OrdenTrabajo(db.Model):
     mecanico_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=True)
     mecanico_nombre_historico = db.Column(db.String(120))
     diagnostico = db.Column(db.Text)
+    costo_estimado = db.Column(db.Numeric(10, 2), default=Decimal('0.00'))
+    abono = db.Column(db.Numeric(10, 2), default=Decimal('0.00'))
     estado = db.Column(db.String(50), default='Pendiente')
     fecha_inicio = db.Column(db.DateTime, default=datetime.utcnow)
     fecha_fin = db.Column(db.DateTime)
@@ -857,6 +859,15 @@ def init_db():
         try:
             print("Inicializando la base de datos...")
             db.create_all()
+            from sqlalchemy import inspect, text as sa_text
+            inspector = inspect(db.engine)
+            if inspector.has_table("ordenes_trabajo"):
+                cols = {c["name"] for c in inspector.get_columns("ordenes_trabajo")}
+                if "costo_estimado" not in cols:
+                    db.session.execute(sa_text("ALTER TABLE ordenes_trabajo ADD COLUMN costo_estimado NUMERIC(10, 2) DEFAULT 0.00"))
+                if "abono" not in cols:
+                    db.session.execute(sa_text("ALTER TABLE ordenes_trabajo ADD COLUMN abono NUMERIC(10, 2) DEFAULT 0.00"))
+                db.session.commit()
             print("Creando usuarios iniciales...")
 
             if not Usuario.query.filter_by(nombre_usuario='admin').first():
