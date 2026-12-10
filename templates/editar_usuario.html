@@ -41,6 +41,7 @@
             <div id="success-message" class="success-message"></div>
 
             <form id="usuario-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="nombre_completo" class="form-label">Nombre completo</label>
                     <input type="text" class="form-control" id="nombre_completo" name="nombre_completo" value="{{ usuario.nombre_completo or '' }}">
