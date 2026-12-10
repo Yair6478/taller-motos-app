@@ -4499,3 +4499,12 @@ if __name__ == '__main__':
 
 
 
+
+from flask import make_response, send_from_directory
+
+@app.route("/service-worker.js")
+def service_worker():
+    response = make_response(send_from_directory("static", "service-worker.js"))
+    response.headers["Content-Type"] = "application/javascript"
+    response.headers["Service-Worker-Allowed"] = "/"
+    return response
