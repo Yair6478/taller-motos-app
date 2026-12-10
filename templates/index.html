@@ -223,6 +223,7 @@ body{
 
 </style>
 
+<link rel="manifest" href="/static/manifest.json">
 </head>
 
 <body>
@@ -867,6 +868,14 @@ Especialistas en mantenimiento, diagnóstico y reparación de motocicletas.
 
 </a>
 
+<script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
+    });
+  }
+</script>
 </body>
 
 </html>
+
