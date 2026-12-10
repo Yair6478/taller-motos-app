@@ -1,0 +1,872 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Servicio Técnico Familia Motera</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+html{
+    scroll-behavior:smooth;
+}
+
+body{
+    font-family:'Segoe UI',sans-serif;
+    background:#f8f9fa;
+    color:#333;
+}
+
+/*=========================
+        NAVBAR
+=========================*/
+
+.navbar{
+    background:#111;
+    padding:15px 0;
+    box-shadow:0 5px 20px rgba(0,0,0,.2);
+}
+
+.navbar-brand{
+    display:flex;
+    align-items:center;
+    gap:15px;
+    color:#fff !important;
+    font-size:30px;
+    font-weight:700;
+}
+
+.navbar-brand img{
+    width:60px;
+    height:60px;
+    border-radius:50%;
+    object-fit:cover;
+}
+
+.nav-link{
+    color:white !important;
+    margin-left:20px;
+    transition:.3s;
+}
+
+.nav-link:hover{
+    color:#ff3131 !important;
+}
+
+/*=========================
+          HERO
+=========================*/
+
+.hero{
+
+    position:relative;
+
+    min-height:85vh;
+
+    background:
+    linear-gradient(
+    rgba(0,0,0,.65),
+    rgba(0,0,0,.65)
+    ),
+
+    url("{{ url_for('static', filename='assets/images/moto_repsol.png') }}");
+
+    background-size:cover;
+    background-position:center;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+
+    color:white;
+
+}
+
+.hero-content{
+
+    position:relative;
+    z-index:2;
+    text-align:center;
+
+}
+
+.hero h1{
+
+    font-size:72px;
+    font-weight:800;
+    line-height:1.1;
+
+}
+
+.hero h1 span{
+
+    display:block;
+    color:#ff3131;
+
+}
+
+.hero p{
+
+    font-size:24px;
+    max-width:850px;
+    margin:auto;
+    margin-top:30px;
+    margin-bottom:40px;
+
+}
+
+.hero-servicios{
+
+    margin-bottom:45px;
+    font-size:18px;
+    font-weight:500;
+
+}
+
+.hero-servicios span{
+
+    margin:0 6px;
+
+}
+
+.hero-botones{
+
+    display:flex;
+    justify-content:center;
+    gap:20px;
+    flex-wrap:wrap;
+
+}
+
+.btn-rojo{
+
+    background:#d90429;
+    color:white;
+    border-radius:40px;
+    padding:16px 40px;
+    font-weight:700;
+
+}
+
+.btn-rojo:hover{
+
+    background:#b00020;
+    color:white;
+
+}
+
+.btn-blanco{
+
+    border:2px solid white;
+    color:white;
+    border-radius:40px;
+    padding:16px 40px;
+
+}
+
+.btn-blanco:hover{
+
+    background:white;
+    color:#111;
+
+}
+
+.section-title{
+
+    font-size:45px;
+    font-weight:800;
+    margin-bottom:20px;
+
+}
+
+/*=========================
+     BOTÓN WHATSAPP
+=========================*/
+
+.whatsapp-float{
+    position: fixed;
+    width: 65px;
+    height: 65px;
+    bottom: 25px;
+    right: 25px;
+    background: #25D366;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 35px;
+    text-decoration: none;
+    box-shadow: 0 8px 25px rgba(0,0,0,.35);
+    z-index: 9999;
+    transition: .3s;
+}
+
+.whatsapp-float:hover{
+    background: #1ebe5d;
+    color: white;
+    transform: scale(1.1);
+}
+
+</style>
+
+</head>
+
+<body>
+
+<nav class="navbar navbar-expand-lg">
+
+<div class="container">
+
+<a class="navbar-brand"
+href="{{ url_for('index') }}">
+
+<img src="{{ url_for('static', filename='assets/images/familia_motera.png') }}">
+
+<div>
+
+<div>Familia Motera</div>
+
+<small style="font-size:13px;color:#bbb;">
+Servicio Técnico Especializado
+</small>
+
+</div>
+
+</a>
+
+<button class="navbar-toggler bg-light"
+type="button"
+data-bs-toggle="collapse"
+data-bs-target="#menu">
+
+<span class="navbar-toggler-icon"></span>
+
+</button>
+
+<div class="collapse navbar-collapse"
+id="menu">
+
+<ul class="navbar-nav ms-auto">
+
+<li class="nav-item">
+<a class="nav-link" href="#">Inicio</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#servicios">Servicios</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#nosotros">Nosotros</a>
+</li>
+
+<li class="nav-item">
+<a class="nav-link" href="#contacto">Contacto</a>
+</li>
+
+<li class="nav-item ms-3">
+
+<a href="{{ url_for('login') }}"
+class="btn btn-danger">
+
+Iniciar sesión
+
+</a>
+
+</li>
+
+</ul>
+
+</div>
+
+</div>
+
+</nav>
+
+<section class="hero">
+
+<div class="container hero-content">
+
+<h1>
+
+SERVICIO TÉCNICO
+
+<span>FAMILIA MOTERA</span>
+
+</h1>
+
+<p>
+
+Especialistas en mantenimiento preventivo,
+correctivo,
+electricidad,
+diagnóstico,
+frenos,
+suspensión
+y alistamiento para CDA.
+
+</p>
+
+<div class="hero-servicios">
+
+🔧 Mantenimiento
+
+•
+
+⚡ Electricidad
+
+•
+
+🛞 Suspensión
+
+•
+
+🛑 Frenos
+
+•
+
+✔️ CDA
+
+</div>
+
+<div class="hero-botones">
+
+<a href="{{ url_for('agendar_cita_publica') }}"
+class="btn btn-rojo">
+
+Agendar cita
+
+</a>
+
+<a href="#servicios"
+class="btn btn-blanco">
+
+Ver servicios
+
+</a>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+        ¿POR QUÉ ELEGIRNOS?
+===================================-->
+
+<section class="why-us py-5" id="nosotros">
+
+<div class="container">
+
+<div class="text-center mb-5">
+
+<h2 class="section-title">
+    Nosotros
+</h2>
+
+<p class="text-muted">
+    Más que reparar motocicletas, brindamos confianza, seguridad y calidad en cada servicio.
+</p>
+
+</div>
+
+<div class="row g-4">
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card border-0 shadow h-100 text-center p-4">
+
+<i class="fas fa-tools fa-3x text-danger mb-4"></i>
+
+<h4>Mantenimiento</h4>
+
+<p>
+
+Realizamos mantenimiento preventivo y correctivo con altos estándares de calidad.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card border-0 shadow h-100 text-center p-4">
+
+<i class="fas fa-bolt fa-3x text-danger mb-4"></i>
+
+<h4>Electricidad</h4>
+
+<p>
+
+Diagnóstico y reparación de sistemas eléctricos y electrónicos.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card border-0 shadow h-100 text-center p-4">
+
+<i class="fas fa-shield-alt fa-3x text-danger mb-4"></i>
+
+<h4>Garantía</h4>
+
+<p>
+
+Todos nuestros trabajos cuentan con garantía y respaldo profesional.
+
+</p>
+
+</div>
+
+</div>
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card border-0 shadow h-100 text-center p-4">
+
+<i class="fas fa-stopwatch fa-3x text-danger mb-4"></i>
+
+<h4>Rapidez</h4>
+
+<p>
+
+Cumplimos tiempos de entrega para que vuelvas a rodar lo antes posible.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+          SERVICIOS
+===================================-->
+
+<section id="servicios" class="py-5 bg-light">
+
+<div class="container">
+
+<div class="text-center mb-5">
+
+<h2 class="section-title">
+
+Nuestros Servicios
+
+</h2>
+
+<p class="text-muted">
+
+Todo lo que tu motocicleta necesita en un solo lugar.
+
+</p>
+
+</div>
+
+<div class="row g-4">
+
+<div class="col-lg-4">
+
+<div class="card border-0 shadow h-100">
+
+<img src="{{ url_for('static', filename='assets/images/motor.jpeg') }}"
+class="card-img-top">
+
+<div class="card-body">
+
+<h4>Mantenimiento General</h4>
+
+<p>
+
+Cambio de aceite, filtros, revisión completa y mantenimiento preventivo.
+
+</p>
+
+<a href="#"
+class="btn btn-danger">
+
+Más información
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-lg-4">
+
+<div class="card border-0 shadow h-100">
+
+<img src="{{ url_for('static', filename='assets/images/Electrico.jpeg') }}"
+class="card-img-top">
+
+<div class="card-body">
+
+<h4>Electricidad</h4>
+
+<p>
+
+Diagnóstico de carga, batería, luces, arranque y sistema eléctrico.
+
+</p>
+
+<a href="#contacto"
+class="btn btn-danger">
+
+Más información
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="col-lg-4">
+
+<div class="card border-0 shadow h-100">
+
+<img src="{{ url_for('static', filename='assets/images/cda.jpeg') }}"
+class="card-img-top">
+
+<div class="card-body">
+
+<h4>Alistamiento CDA</h4>
+
+<p>
+
+Preparamos tu motocicleta para aprobar la revisión técnico mecánica.
+
+</p>
+
+href="#contacto"
+class="btn btn-danger">
+
+Más información
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+            ESTADÍSTICAS
+===================================-->
+
+<section class="py-5 bg-danger text-white">
+
+<div class="container">
+
+<div class="row text-center">
+
+<div class="col-md-3">
+
+<h2 class="display-4 fw-bold">
+
+12+
+
+</h2>
+
+<p>
+
+Años de experiencia
+
+</p>
+
+</div>
+
+<div class="col-md-3">
+
+<h2 class="display-4 fw-bold">
+
+3500+
+
+</h2>
+
+<p>
+
+Motos reparadas
+
+</p>
+
+</div>
+
+<div class="col-md-3">
+
+<h2 class="display-4 fw-bold">
+
+100%
+
+</h2>
+
+<p>
+
+Clientes satisfechos
+
+</p>
+
+</div>
+
+<div class="col-md-3">
+
+<h2 class="display-4 fw-bold">
+
+24/7
+
+</h2>
+
+<p>
+
+Asesoría
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+            GALERÍA
+===================================-->
+
+<section class="py-5">
+
+<div class="container">
+
+<div class="text-center mb-5">
+
+<h2 class="section-title">
+
+Nuestro Taller
+
+</h2>
+
+<p class="text-muted">
+
+Conoce algunas imágenes de nuestros trabajos y nuestras instalaciones.
+
+</p>
+
+</div>
+
+<div class="row g-4">
+
+<div class="col-lg-4">
+
+<img src="{{ url_for('static', filename='assets/images/taller.jpeg') }}"
+class="img-fluid rounded shadow">
+
+</div>
+
+<div class="col-lg-4">
+
+<img src="{{ url_for('static', filename='assets/images/reparacion.jpeg') }}"
+class="img-fluid rounded shadow">
+
+</div>
+
+<div class="col-lg-4">
+
+<img src="{{ url_for('static', filename='assets/images/reparada.jpeg') }}"
+class="img-fluid rounded shadow">
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+            CONTACTO
+===================================-->
+
+<section id="contacto" class="py-5 bg-dark text-white">
+
+<div class="container">
+
+<div class="row">
+
+<div class="col-lg-6">
+
+<h2 class="fw-bold mb-4">
+
+Contáctanos
+
+</h2>
+
+<p>
+
+<p>
+    <i class="fas fa-map-marker-alt text-danger"></i>
+    Calle 9 # 12-25, San Gil, Santander
+</p>
+
+<p>
+    <i class="fas fa-phone text-danger"></i>
+    <a href="tel:+573054564124" class="text-white text-decoration-none">
+        +57 305 456 4124
+    </a>
+</p>
+
+<p>
+
+<p>
+    <i class="fas fa-envelope text-danger"></i>
+    <a href="mailto:yairalfonsocabrales@gmail.com"
+       class="text-white text-decoration-none">
+        yairalfonsocabrales@gmail.com
+    </a>
+</p>
+
+<p>
+
+<i class="fab fa-whatsapp text-success"></i>
+
+WhatsApp disponible para agendar tu cita.
+
+</p>
+
+</div>
+
+<div class="col-lg-6">
+
+<div class="ratio ratio-16x9 rounded overflow-hidden shadow">
+
+<iframe
+src="https://www.google.com/maps?q=Calle+9+%23+12-25,+San+Gil,+Santander&output=embed"
+style="border:0;"
+allowfullscreen=""
+loading="lazy">
+
+</iframe>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<!--==================================
+            FOOTER
+===================================-->
+
+<footer class="bg-black text-white py-4">
+
+<div class="container">
+
+<div class="row align-items-center">
+
+<div class="col-md-6">
+
+<h4 class="mb-2">
+
+Servicio Técnico Familia Motera
+
+</h4>
+
+<p class="mb-0">
+
+Especialistas en mantenimiento, diagnóstico y reparación de motocicletas.
+
+</p>
+
+</div>
+
+<div class="col-md-6 text-md-end mt-3 mt-md-0">
+
+<a href="#" class="text-white me-3">
+
+<i class="fab fa-facebook fa-lg"></i>
+
+</a>
+
+<a href="#" class="text-white me-3">
+
+<i class="fab fa-instagram fa-lg"></i>
+
+</a>
+
+<a href="#" class="text-white me-3">
+
+<i class="fab fa-whatsapp fa-lg"></i>
+
+</a>
+
+<p class="mt-3 mb-0">
+
+© 2026 Familia Motera · Todos los derechos reservados.
+
+</p>
+
+</div>
+
+</div>
+
+</div>
+
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- BOTÓN FLOTANTE WHATSAPP -->
+
+<a href="https://wa.me/573054564124?text=Hola,%20quiero%20agendar%20una%20cita%20para%20mi%20motocicleta."
+   class="whatsapp-float"
+   target="_blank"
+   aria-label="Contactar por WhatsApp">
+
+    <i class="fab fa-whatsapp"></i>
+
+</a>
+
+</body>
+
+</html>

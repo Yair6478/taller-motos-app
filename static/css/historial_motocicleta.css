@@ -1,0 +1,128 @@
+/* ===========================
+   HISTORIAL DE MOTOCICLETA
+=========================== */
+
+body{
+    background:#f4f7fb;
+}
+
+/* HERO */
+
+.card.bg-primary{
+    background:linear-gradient(135deg,#0d6efd,#2563eb)!important;
+    border-radius:20px!important;
+}
+
+.card.bg-primary h1{
+    font-size:2.6rem;
+    font-weight:700;
+}
+
+.card.bg-primary h4{
+    opacity:.9;
+}
+
+/* TARJETAS */
+
+.card{
+    border:none;
+    border-radius:18px;
+    transition:.25s;
+}
+
+.card:hover{
+    transform:translateY(-4px);
+    box-shadow:0 .75rem 2rem rgba(0,0,0,.08)!important;
+}
+
+.shadow-sm{
+    box-shadow:0 .2rem 1rem rgba(0,0,0,.05)!important;
+}
+
+.shadow{
+    box-shadow:0 .6rem 1.8rem rgba(0,0,0,.08)!important;
+}
+
+/* ICONOS */
+
+.display-5,
+.display-4{
+    opacity:.95;
+}
+
+/* CABECERAS */
+
+.card-header{
+    background:white!important;
+    border-bottom:1px solid #edf1f5!important;
+}
+
+/* ETIQUETAS */
+
+small.text-muted{
+    font-size:.75rem;
+    text-transform:uppercase;
+    letter-spacing:.5px;
+}
+
+/* VALORES */
+
+.fw-semibold{
+    font-size:1rem;
+    color:#1f2937;
+}
+
+/* BADGES */
+
+.badge{
+    border-radius:30px;
+    padding:.55rem .9rem;
+    font-size:.75rem;
+}
+
+/* BOTONES */
+
+.btn{
+    border-radius:50px;
+}
+
+.btn-lg{
+    padding:.65rem 1.4rem;
+}
+
+/* HISTORIAL */
+
+.card-body p{
+    color:#555;
+}
+
+.card-body strong{
+    color:#222;
+}
+
+/* ALERTAS */
+
+.alert{
+    border-radius:15px;
+}
+
+/* SEPARACIÓN */
+
+.mb-4{
+    margin-bottom:1.7rem!important;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:768px){
+
+    .card.bg-primary h1{
+        font-size:2rem;
+    }
+
+    .text-lg-end{
+        text-align:left!important;
+        margin-top:20px;
+    }
+
+}

@@ -1,0 +1,589 @@
+
+{% extends "base.html" %}
+
+{% block title %}Panel de Recepción | Familia Motera{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabecera idéntica al Admin -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+
+    <h1 class="display-4 fw-bold text-danger mb-1">
+        <i class="fas fa-motorcycle"></i>
+        Familia Motera
+    </h1>
+
+    <p class="text-muted mb-0">
+        Panel de Recepción
+    </p>
+
+</div>
+
+<div class="text-end">
+
+    <span class="badge bg-danger fs-6">
+        Recepcionista
+    </span>
+
+    <br><br>
+
+    <small class="text-secondary">
+        <i class="fas fa-user-circle"></i>
+        {{ current_user.nombre_completo or current_user.nombre_usuario }}
+    </small>
+
+</div>
+            </div>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- Accesos Rápidos: Motos Represadas y Recordatorios WhatsApp -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6 col-md-6" id="fm-card-motos-represadas">
+        <a href="{{ url_for('fm_motos_represadas') }}" class="text-decoration-none">
+            <div class="card bg-danger text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">Motos Represadas</h6>
+                        <small>Ir al módulo de motos represadas</small>
+                    </div>
+                    <i class="fas fa-tools fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-6 col-md-6" id="fm-card-recordatorios-whatsapp">
+        <a href="{{ url_for('fm_recordatorios_whatsapp') }}" class="text-decoration-none">
+            <div class="card bg-success text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-title mb-1">Recordatorios WhatsApp</h6>
+                        <small>Ir a recordatorios por WhatsApp</small>
+                    </div>
+                    <i class="fab fa-whatsapp fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Módulos Principales (Estilo Unificado) -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('listar_clientes') }}" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block">Clientes</small>
+                        <span class="h6 mb-0">Gestionar clientes</span>
+                    </div>
+                    <i class="fas fa-users fa-2x text-primary opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('listar_motocicletas') }}" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block">Motocicletas</small>
+                        <span class="h6 mb-0">Gestionar motos</span>
+                    </div>
+                    <i class="fas fa-motorcycle fa-2x text-danger opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('crear_cita') }}" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block">Agendar Cita</small>
+                        <span class="h6 mb-0">Programar citas</span>
+                    </div>
+                    <i class="fas fa-calendar-plus fa-2x text-info opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <a href="{{ url_for('catalogo_precios') }}" class="text-decoration-none">
+            <div class="card dashboard-card shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted d-block">Catálogo</small>
+                        <span class="h6 mb-0">Precios y repuestos</span>
+                    </div>
+                    <i class="fas fa-file-invoice-dollar fa-2x text-success opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Indicadores Rápidos (Estilo Unificado) -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6 col-md-6">
+        <a href="{{ url_for('panel_recepcionista') }}#citas-pendientes" class="text-decoration-none">
+            <div class="card bg-warning text-dark shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="d-block">Citas de Clientes</small>
+                        <span class="h5 mb-0">Pendientes por Procesar: {{ citas_pendientes|length }}</span>
+                        <small class="d-block mt-1">Ver citas pendientes</small>
+                    </div>
+                    <i class="fas fa-calendar-check fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-lg-6 col-md-6">
+        <a href="#cobros-pendientes" class="text-decoration-none" onclick="const el=document.getElementById('cobros-pendientes'); if(el){event.preventDefault(); el.scrollIntoView({behavior:'smooth', block:'start'}); history.replaceState(null, '', '#cobros-pendientes');}">
+            <div class="card bg-success text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="d-block">Cobros Pendientes</small>
+                        <span class="h5 mb-0">Recibos de caja pendientes: {{ facturas_pendientes|length if facturas_pendientes is defined else 0 }}</span>
+                    </div>
+                    <i class="fas fa-cash-register fa-2x opacity-75"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Citas Pendientes -->
+<div class="row mb-4">
+
+<div class="col-md-6 mb-3">
+    <a href="{{ url_for('panel_recepcionista') }}#citas-pendientes"
+       class="text-decoration-none">
+
+        <div class="card bg-warning text-white h-100 border-0 shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title fw-bold">
+                    Citas de Clientes
+                </h5>
+
+                <div class="mt-3">
+                    <p class="mb-1">
+                        Pendientes por Procesar:
+                        <span class="h4">
+                            {{ citas_pendientes|length }}
+                        </span>
+                    </p>
+
+                    <small>
+                        <i class="fas fa-calendar-check"></i>
+                        Ver citas pendientes
+                    </small>
+                </div>
+            </div>
+        </div>
+
+    </a>
+</div>
+    </div>
+        </div>
+    </div>
+
+    <!-- Citas Pendientes -->
+    <div class="card mb-4 border-0 shadow-sm" id="citas-pendientes">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold"><i class="fas fa-calendar"></i> Citas Pendientes</h5>
+            <a href="{{ url_for('crear_orden_trabajo') }}" class="btn btn-danger btn-sm fw-bold">
+                <i class="fas fa-plus"></i> Crear Orden de Trabajo
+            </a>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas_pendientes %}
+                        <tr>
+                            <td class="fw-bold">{{ cita.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ cita.nombre_cliente }}</td>
+                            <td>{{ cita.tipo_servicio_rel.nombre }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">{{ cita.estado }}</span>
+                            </td>
+                            <td>
+                                <form action="{{ url_for('eliminar_cita', cita_id=cita.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Seguro que deseas eliminar esta cita?');">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="fas fa-trash"></i> Eliminar
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay citas pendientes hoy</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recibos de Caja Pendientes -->
+    <div class="card mb-4 border-0 shadow-sm" id="cobros-pendientes" style="scroll-margin-top: 80px;">
+        <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center py-3">
+            <h5 class="mb-0 fw-bold"><i class="fas fa-file-invoice-dollar"></i> Recibos de Caja Pendientes</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Cliente</th>
+                            <th>Fecha Emisión</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factura in facturas_pendientes %}
+                        <tr>
+                            <td class="fw-bold text-danger">{{ factura.numero_factura }}</td>
+                            <td>{{ factura.orden_trabajo.reserva_servicio.nombre_cliente }}</td>
+                            <td>{{ factura.fecha_emision.strftime('%Y-%m-%d') }}</td>
+                            <td class="fw-bold">${{ "{:,.2f}".format(factura.total) }}</td>
+                            <td>
+                                <span class="badge bg-warning text-dark">{{ factura.estado }}</span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('ver_recibo_caja', factura_id=factura.id) }}" class="btn btn-sm btn-outline-danger">
+                                    <i class="fas fa-eye"></i> Ver
+                                </a>
+                                <a href="{{ url_for('editar_recibo_caja', factura_id=factura.id) }}" class="btn btn-sm btn-danger">
+                                    <i class="fas fa-edit"></i> Editar
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center text-muted py-4">No hay recibos de caja pendientes</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motos listas para entregar -->
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header bg-success text-white py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="fas fa-motorcycle"></i>
+            Motos listas para entregar
+        </h5>
+    </div>
+
+    <div class="card-body">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Cliente</th>
+                        <th>Moto</th>
+                        <th>Estado</th>
+                        <th>Recibo de Caja</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for orden in ordenes_listas_entrega %}
+                    <tr>
+                        <td class="fw-bold">
+                            #{{ orden.id }}
+                        </td>
+
+                        <td>
+                            {{ orden.reserva_servicio.nombre_cliente }}
+                        </td>
+
+                        <td>
+                            {{ orden.reserva_servicio.moto }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                Lista para entregar
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                Pagada
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}"
+   class="btn btn-sm btn-primary">
+    <i class="fas fa-eye"></i>
+    Ver Orden
+</a>
+
+<form method="POST" action="{{ url_for('marcar_orden_entregada', orden_id=orden.id) }}" class="d-inline" onsubmit="return confirm('¿Confirmas que la motocicleta fue entregada al cliente?');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button type="submit" class="btn btn-sm btn-success mt-1">
+        <i class="fas fa-check"></i> Marcar como entregada
+    </button>
+</form>
+</td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="6"
+                            class="text-center text-muted py-4">
+                            No hay motos listas para entregar
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- MANTENIMIENTOS RECOMENDADOS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <h5 class="card-title fw-bold mb-2">
+                            <i class="fas fa-tools text-danger"></i>
+                            Mantenimientos recomendados
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Motocicletas que podrían necesitar mantenimiento
+                        </p>
+                    </div>
+
+                    <div class="text-end">
+                        <span class="display-6 fw-bold text-danger">
+                            0
+                        </span>
+
+                        <p class="text-muted mb-0">
+                            Recomendaciones
+                        </p>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="text-end">
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            disabled>
+                        <i class="fas fa-eye"></i>
+                        Ver recomendaciones
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Solicitudes de Repuestos de Mecánicos -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-danger text-white py-3">
+            <h5 class="mb-0 fw-bold">
+                <i class="fas fa-box"></i> Solicitudes de Repuestos (Técnicos)
+            </h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Repuesto</th>
+                            <th>Cantidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for solicitud in solicitudes_repuestos %}
+                        <tr>
+                            <td class="fw-bold">#{{ solicitud.orden_trabajo_id }}</td>
+                            <td>{{ solicitud.repuesto.nombre }}</td>
+                            <td>{{ solicitud.cantidad }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if solicitud.estado == 'Solicitado' %}
+                                        bg-warning text-dark
+                                    {% elif solicitud.estado == 'Aprobado' %}
+                                        bg-success
+                                    {% else %}
+                                        bg-danger
+                                    {% endif %}">
+                                    {{ solicitud.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if solicitud.estado == 'Solicitado' %}
+                                <form action="{{ url_for('aprobar_repuesto', solicitud_id=solicitud.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-success btn-sm fw-bold">Aprobar</button>
+                                </form>
+                                <form action="{{ url_for('rechazar_repuesto', solicitud_id=solicitud.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-danger btn-sm fw-bold">Rechazar</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay solicitudes de repuestos registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!-- ========================== -->
+<!-- ÓRDENES FINALIZADAS -->
+<!-- ========================== -->
+
+<div class="card mb-4 border-0 shadow-sm">
+    <div class="card-header bg-success text-white py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="fas fa-check-circle"></i> Órdenes Finalizadas
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        {% if ordenes_finalizadas %}
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Cliente</th>
+                        <th>Estado</th>
+                        <th>Fecha Finalización</th>
+                        <th>Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for orden in ordenes_finalizadas %}
+                    <tr>
+                        <td class="fw-bold">
+                            #{{ orden.id }}
+                        </td>
+
+                        <td>
+                            {% if orden.reserva_servicio %}
+                                {{ orden.reserva_servicio.nombre_cliente }}
+                            {% else %}
+                                Cliente
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                <i class="fas fa-check"></i>
+                                Completado
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if orden.fecha_fin %}
+                                {{ orden.fecha_fin.strftime('%Y-%m-%d %H:%M') }}
+                            {% else %}
+                                â€”
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('editar_orden_trabajo', orden_id=orden.id) }}"
+                               class="btn btn-outline-primary btn-sm fw-bold">
+                                <i class="fas fa-eye"></i>
+                                Ver Orden
+                            </a>
+                            <a href="{{ url_for('crear_recibo_caja', orden_id=orden.id) }}"
+   class="btn btn-warning btn-sm fw-bold">
+    <i class="fas fa-file-invoice-dollar"></i>
+    Crear Recibo de Caja
+</a>
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+
+        <div class="text-center text-muted py-4">
+            <i class="fas fa-check-circle fa-2x mb-2"></i>
+            <p class="mb-0">
+                No hay órdenes finalizadas.
+            </p>
+        </div>
+
+        {% endif %}
+
+    </div>
+</div>
+
+</div>
+{% endblock %}
+
+
+
+
+
+
+
+

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h3>Motos Represadas en el Taller (mas de {{ dias_limite }} dias)</h3>
+  <table class="table table-bordered table-striped mt-3">
+    <thead>
+      <tr><th>Orden</th><th>Placa</th><th>Cliente</th><th>Estado</th><th>WhatsApp</th></tr>
+    </thead>
+    <tbody>
+      {% for item in items %}
+      <tr>
+        <td>#{{ item.orden.id }}</td>
+        <td>{{ item.orden.motocicleta.placa if item.orden.motocicleta else 'N/A' }}</td>
+        <td>{{ item.orden.motocicleta.cliente.nombre if item.orden.motocicleta and item.orden.motocicleta.cliente else 'N/A' }}</td>
+        <td>{{ item.orden.estado }}</td>
+        <td>
+          <a href="{{ item.wa.url_cliente }}" target="_blank" class="btn btn-sm btn-success">Cliente</a>
+          <a href="{{ item.wa.url_admin }}" target="_blank" class="btn btn-sm btn-dark">Admin</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="5">No hay motos represadas actualmente.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

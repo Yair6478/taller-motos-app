@@ -1,0 +1,223 @@
+{% extends 'base.html' %}
+
+{% block title %}Historial del Cliente{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Información del Cliente -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h3 class="card-title mb-0">Información del Cliente</h3>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-4">
+                    <p><strong>Nombre:</strong> {{ cliente.nombre }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Email:</strong> {{ cliente.email }}</p>
+                </div>
+                <div class="col-md-4">
+                    <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Motocicletas del Cliente -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Motocicletas Registradas</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th>Marca</th>
+                            <th>Modelo</th>
+                            <th>Número de Motor</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for moto in cliente.motocicletas %}
+                        <tr>
+                            <td>{{ moto.placa }}</td>
+                            <td>{{ moto.marca }}</td>
+                            <td>{{ moto.modelo }}</td>
+                            <td>{{ moto.numero_motor }}</td>
+                            <td>
+                                <a href="{{ url_for('historial_motocicleta', moto_id=moto.id) }}" 
+                                   class="btn btn-sm btn-info">
+                                    <i class="fas fa-history"></i> Ver Historial
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay motocicletas registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Citas -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Historial de Citas</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Motocicleta</th>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                            <th>Notas</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas %}
+                        <tr>
+                            <td>{{ cita.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ cita.motocicleta.placa }}</td>
+                            <td>{{ cita.tipo_servicio }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if cita.estado == 'Completado' 
+                                                    else 'warning' if cita.estado == 'En Proceso' 
+                                                    else 'primary' }}">
+                                    {{ cita.estado }}
+                                </span>
+                            </td>
+                            <td>{{ cita.mensaje or '-' }}</td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay citas registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Órdenes de Trabajo -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Historial de Órdenes de Trabajo</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Motocicleta</th>
+                            <th>Técnico</th>
+                            <th>Estado</th>
+                            <th>Servicios</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orden in ordenes_trabajo %}
+                        <tr>
+                            <td>{{ orden.fecha_inicio.strftime('%Y-%m-%d') }}</td>
+                            <td>{{ orden.reserva_servicio.motocicleta.placa }}</td>
+                            <td>{{ orden.tecnico.nombre_usuario }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if orden.estado == 'Finalizada' 
+                                                    else 'warning' if orden.estado == 'En Proceso' 
+                                                    else 'primary' }}">
+                                    {{ orden.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="badge bg-primary">{{ orden.reserva_servicio.tipo_servicio }}</span>
+                                {% for servicio in orden.servicios_adicionales %}
+                                <span class="badge bg-info">{{ servicio.nombre }}</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                {% if orden.factura %}
+                                <a href="{{ url_for('ver_recibo_caja', factura_id=orden.factura.id) }}" 
+                                   class="btn btn-sm btn-success">
+                                    <i class="fas fa-file-invoice-dollar"></i> Ver Recibo de Caja
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">No hay órdenes de trabajo registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Historial de Recibos de Caja -->
+    <div class="card mb-4">
+        <div class="card-header">
+            <h4 class="card-title mb-0">Historial de Recibos de Caja</h4>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factura in facturas %}
+                        <tr>
+                            <td>{{ factura.numero_factura }}</td>
+                            <td>{{ factura.fecha_emision.strftime('%Y-%m-%d') }}</td>
+                            <td>$ {{ '{:,.0f}'.format(factura.total) }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if recibo de caja.estado == 'Pagada' 
+                                                    else 'danger' if recibo de caja.estado == 'Anulada'
+                                                    else 'warning' }}">
+                                    {{ factura.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('ver_recibo_caja', factura_id=factura.id) }}" 
+                                   class="btn btn-sm btn-primary">
+                                    <i class="fas fa-eye"></i> Ver Detalle
+                                </a>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay recibos de caja registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="text-end">
+        <a href="{{ url_for('listar_clientes') }}" class="btn btn-secondary">
+            <i class="fas fa-arrow-left"></i> Volver a la lista de clientes
+        </a>
+    </div>
+</div>
+{% endblock %} 

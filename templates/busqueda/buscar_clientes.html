@@ -1,0 +1,82 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Buscar Clientes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Buscar Clientes</h2>
+
+    <!-- Formulario de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-8">
+                    <label for="q" class="form-label">Buscar por Nombre, Email o Teléfono</label>
+                    <input type="text" class="form-control" id="q" name="q" value="{{ termino }}"
+                           placeholder="Ingrese el término de búsqueda...">
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">Buscar</button>
+                    <a href="{{ url_for('buscar_clientes') }}" class="btn btn-secondary">Limpiar</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Resultados de la búsqueda -->
+    {% if termino %}
+    <div class="card">
+        <div class="card-header">
+            <h5 class="mb-0">Resultados de la búsqueda</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Nombre</th>
+                            <th>Email</th>
+                            <th>Teléfono</th>
+                            <th>Motocicletas</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cliente in clientes %}
+                        <tr>
+                            <td>{{ cliente.nombre }}</td>
+                            <td>{{ cliente.email }}</td>
+                            <td>{{ cliente.telefono }}</td>
+                            <td>
+                                {% for moto in cliente.motocicletas %}
+                                <span class="badge bg-info">{{ moto.placa }}</span>
+                                {% else %}
+                                <span class="text-muted">Sin motos</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('historial_cliente', cliente_id=cliente.id) }}" 
+                                       class="btn btn-sm btn-info">
+                                        <i class="fas fa-history"></i> Historial
+                                    </a>
+                                    <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}" 
+                                       class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No se encontraron clientes</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %} 

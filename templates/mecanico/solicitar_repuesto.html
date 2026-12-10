@@ -1,0 +1,208 @@
+{% extends 'base.html' %}
+
+{% block title %}Solicitar Repuestos - Orden #{{ orden.id }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-9 offset-md-1">
+            <div class="card">
+                <div class="card-header">
+                    <h4 class="card-title mb-0">Solicitar Repuestos para Orden #{{ orden.id }}</h4>
+                </div>
+
+                <div class="card-body">
+                    <form method="POST" class="needs-validation" novalidate>
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+                        <div id="lista-repuestos">
+                            <div class="repuesto-item border rounded p-3 mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <strong>Repuesto 1</strong>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label">Repuesto</label>
+                                    <select class="form-select repuesto-select" name="repuesto_id[]" required>
+                                        <option value="">Seleccione un repuesto...</option>
+                                        {% for repuesto in repuestos %}
+                                        <option value="{{ repuesto.id }}"
+                                                data-precio="{{ repuesto.precio }}"
+                                                data-stock="{{ repuesto.stock }}">
+                                            {{ repuesto.codigo }} - {{ repuesto.nombre }} (Stock: {{ repuesto.stock }})
+                                        </option>
+                                        {% endfor %}
+                                    </select>
+                                    <div class="invalid-feedback">Seleccione un repuesto.</div>
+                                </div>
+
+                                <div class="alert alert-info info-repuesto d-none">
+                                    <p class="mb-0">
+                                        <strong>Precio:</strong> <span class="precio-repuesto"></span><br>
+                                        <strong>Stock disponible:</strong> <span class="stock-disponible"></span>
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <label class="form-label">Cantidad</label>
+                                    <input type="number" class="form-control cantidad-input"
+                                           name="cantidad[]" min="1" value="1" required>
+                                    <div class="invalid-feedback">Ingrese una cantidad v?lida.</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn btn-outline-primary mb-3" id="agregar-repuesto">
+                            <i class="fas fa-plus"></i> Agregar otro repuesto
+                        </button>
+
+                        <div class="mb-3">
+                            <label for="notas" class="form-label">Notas de la solicitud (opcional)</label>
+                            <textarea class="form-control" id="notas" name="notas" rows="3"
+                                      placeholder="Agregue observaciones sobre los repuestos solicitados..."></textarea>
+                        </div>
+
+                        <div class="d-flex justify-content-between">
+                            <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}"
+                               class="btn btn-secondary">
+                                <i class="fas fa-arrow-left"></i> Volver
+                            </a>
+
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fas fa-paper-plane"></i> Enviar solicitud
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<template id="fila-repuesto-template">
+    <div class="repuesto-item border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <strong class="numero-repuesto"></strong>
+            <button type="button" class="btn btn-sm btn-outline-danger eliminar-repuesto">
+                <i class="fas fa-trash"></i> Quitar
+            </button>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Repuesto</label>
+            <select class="form-select repuesto-select" name="repuesto_id[]" required>
+                <option value="">Seleccione un repuesto...</option>
+                {% for repuesto in repuestos %}
+                <option value="{{ repuesto.id }}"
+                        data-precio="{{ repuesto.precio }}"
+                        data-stock="{{ repuesto.stock }}">
+                    {{ repuesto.codigo }} - {{ repuesto.nombre }} (Stock: {{ repuesto.stock }})
+                </option>
+                {% endfor %}
+            </select>
+            <div class="invalid-feedback">Seleccione un repuesto.</div>
+        </div>
+
+        <div class="alert alert-info info-repuesto d-none">
+            <p class="mb-0">
+                <strong>Precio:</strong> <span class="precio-repuesto"></span><br>
+                <strong>Stock disponible:</strong> <span class="stock-disponible"></span>
+            </p>
+        </div>
+
+        <div>
+            <label class="form-label">Cantidad</label>
+            <input type="number" class="form-control cantidad-input"
+                   name="cantidad[]" min="1" value="1" required>
+            <div class="invalid-feedback">Ingrese una cantidad v?lida.</div>
+        </div>
+    </div>
+</template>
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const lista = document.getElementById('lista-repuestos');
+    const plantilla = document.getElementById('fila-repuesto-template');
+    const botonAgregar = document.getElementById('agregar-repuesto');
+
+    function actualizarNumeros() {
+        lista.querySelectorAll('.repuesto-item').forEach((fila, indice) => {
+            fila.querySelector('.numero-repuesto').textContent = 'Repuesto ' + (indice + 1);
+        });
+    }
+
+    function configurarFila(fila) {
+        const select = fila.querySelector('.repuesto-select');
+        const cantidad = fila.querySelector('.cantidad-input');
+        const info = fila.querySelector('.info-repuesto');
+        const precio = fila.querySelector('.precio-repuesto');
+        const stockDisponible = fila.querySelector('.stock-disponible');
+
+        select.addEventListener('change', function() {
+            const opcion = this.options[this.selectedIndex];
+
+            if (this.value) {
+                const stock = parseInt(opcion.dataset.stock, 10);
+
+                precio.textContent = new Intl.NumberFormat('es-CO', {
+                    style: 'currency',
+                    currency: 'COP'
+                }).format(opcion.dataset.precio);
+
+                stockDisponible.textContent = stock;
+                info.classList.remove('d-none');
+                cantidad.max = stock;
+
+                if (parseInt(cantidad.value, 10) > stock) {
+                    cantidad.value = stock;
+                }
+            } else {
+                info.classList.add('d-none');
+                cantidad.removeAttribute('max');
+            }
+        });
+
+        cantidad.addEventListener('input', function() {
+            const opcion = select.options[select.selectedIndex];
+
+            if (select.value) {
+                const stock = parseInt(opcion.dataset.stock, 10);
+
+                if (this.value > stock) {
+                    this.value = stock;
+                }
+            }
+        });
+
+        const botonQuitar = fila.querySelector('.eliminar-repuesto');
+
+        if (botonQuitar) {
+            botonQuitar.addEventListener('click', function() {
+                fila.remove();
+                actualizarNumeros();
+            });
+        }
+    }
+
+    configurarFila(lista.querySelector('.repuesto-item'));
+
+    botonAgregar.addEventListener('click', function() {
+        const nuevaFila = plantilla.content.firstElementChild.cloneNode(true);
+        lista.appendChild(nuevaFila);
+        configurarFila(nuevaFila);
+        actualizarNumeros();
+    });
+
+    document.querySelector('form.needs-validation').addEventListener('submit', function(event) {
+        if (!this.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+
+        this.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}
+{% endblock %}

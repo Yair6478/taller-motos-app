@@ -1,0 +1,211 @@
+{% extends "base.html" %}
+
+{% block title %}Ver Recibo de Caja - Taller de Motos{% endblock %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="card">
+        <div class="card-body">
+            <!-- Encabezado de la Recibo de Caja -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <h2 class="mb-3">RECIBO DE CAJA</h2>
+                    <strong>Número:</strong> {{ factura.numero_factura }}<br>
+                    <strong>Fecha:</strong> {{ factura.fecha_emision.strftime('%d/%m/%Y') }}<br>
+                    <strong>Estado:</strong> 
+                    <span class="badge {% if factura.estado == 'Pendiente' %}bg-warning
+                                      {% elif factura.estado == 'Pagada' %}bg-success
+                                      {% else %}bg-danger{% endif %}">
+                        {{ factura.estado }}
+                    </span>
+                </div>
+                <div class="col-6 text-end">
+    <h4>Familia Motera</h4>
+    <p>
+        Calle 9 # 12-25<br>
+        San Gil, Santander<br>
+        Tel: 3054564124<br>
+        Email: familiamotera@gmail.com
+    </p>
+</div>
+
+            <!-- Información del Cliente -->
+            <div class="row mb-4">
+                <div class="col-12">
+                    <h5>Datos del Cliente</h5>
+                    <hr>
+                    <p>
+                        <strong>Nombre:</strong> {{ factura.orden_trabajo.reserva_servicio.nombre_cliente }}<br>
+                        <strong>Email:</strong> {{ factura.orden_trabajo.reserva_servicio.email }}<br>
+                        <strong>Teléfono:</strong> {{ factura.orden_trabajo.reserva_servicio.telefono }}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Detalles del Servicio -->
+<h5 class="mb-3">Detalle de servicios y repuestos</h5>
+{% set repuestos_total = namespace(valor=0) %}
+{% for detalle in factura.detalles_repuestos %}
+    {% set repuestos_total.valor = repuestos_total.valor + (detalle.cantidad * detalle.precio_unitario) %}
+{% endfor %}
+{% set valor_servicios = factura.subtotal - repuestos_total.valor - (factura.mano_obra or 0) %}
+<div class="table-responsive">
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Total</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Servicio: {{ factura.orden_trabajo.reserva_servicio.tipo_servicio_rel.nombre }}</td>
+                <td>1</td>
+                <td>${{ "{:,.2f}".format(valor_servicios) }}</td>
+                <td>${{ "{:,.2f}".format(valor_servicios) }}</td>
+            </tr>
+            {% for detalle in factura.detalles_repuestos %}
+            <tr>
+                <td>{{ detalle.nombre_repuesto }}</td>
+                <td>{{ detalle.cantidad }}</td>
+                <td>${{ "{:,.2f}".format(detalle.precio_unitario) }}</td>
+                <td>${{ "{:,.2f}".format(detalle.cantidad * detalle.precio_unitario) }}</td>
+            </tr>
+            {% endfor %}
+            {% if factura.mano_obra and factura.mano_obra > 0 %}
+            <tr>
+                <td>Mano de obra</td>
+                <td>1</td>
+                <td>${{ "{:,.2f}".format(factura.mano_obra) }}</td>
+                <td>${{ "{:,.2f}".format(factura.mano_obra) }}</td>
+            </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+<!-- Resumen de Pago -->
+            <div class="row mb-4">
+                <div class="col-6">
+                    <h5>Información de Pago</h5>
+                    <hr>
+                    <p>
+                        <strong>Método de Pago:</strong> {{ factura.metodo_pago }}<br>
+                        {% if factura.notas %}
+                        <strong>Notas:</strong><br>
+                        {{ factura.notas }}
+                        {% endif %}
+                    </p>
+                </div>
+                <div class="col-6">
+                    <div class="table-responsive">
+                        <table class="table">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Subtotal:</strong></td>
+                                    <td class="text-end">${{ "%.2f"|format(factura.subtotal) }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>IVA (19%):</strong></td>
+                                    <td class="text-end">${{ "%.2f"|format(factura.iva) }}</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Total:</strong></td>
+                                    <td class="text-end"><strong>${{ "%.2f"|format(factura.total) }}</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Botones de Acción -->
+<div class="row">
+    <div class="col-12 text-end">
+
+        <a href="{{ url_for('panel_recepcionista') }}"
+           class="btn btn-secondary">
+            Volver
+        </a>
+
+        {% if factura.estado == 'Pendiente' %}
+
+        <a href="{{ url_for('editar_recibo_caja', factura_id=factura.id) }}"
+           class="btn btn-warning">
+            <i class="fas fa-edit"></i> Editar
+        </a>
+
+        <!-- Marcar recibo de caja como pagada -->
+        <form action="{{ url_for('marcar_recibo_pagado', factura_id=factura.id) }}"
+              method="POST"
+              class="d-inline">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="btn btn-success"
+                    onclick="return confirm('¿Confirmas que esta recibo de caja fue pagada?')">
+
+                <i class="fas fa-money-bill-wave"></i>
+                Marcar como Pagada
+
+            </button>
+        </form>
+
+        <!-- Anular recibo de caja -->
+        <form action="{{ url_for('eliminar_recibo_caja', factura_id=factura.id) }}"
+              method="POST"
+              class="d-inline">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <button type="submit"
+                    class="btn btn-danger"
+                    onclick="return confirm('¿Está seguro de que desea anular esta recibo de caja?')">
+
+                <i class="fas fa-trash"></i>
+                Anular
+
+            </button>
+        </form>
+
+        {% endif %}
+
+        <button onclick="window.print()"
+                class="btn btn-primary">
+
+            <i class="fas fa-print"></i>
+            Imprimir
+
+        </button>
+
+    </div>
+</div>
+
+<style>
+@media print {
+    .btn, .no-print {
+        display: none !important;
+    }
+    .card {
+        border: none !important;
+    }
+    .container {
+        width: 100% !important;
+        max-width: none !important;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://kit.fontawesome.com/your-font-awesome-kit.js"></script>
+{% endblock %} 
+
+
+

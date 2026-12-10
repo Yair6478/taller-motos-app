@@ -1,0 +1,156 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Agendar Cita{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">Agendar Cita</h2>
+                </div>
+                <div class="card-body">
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                        {% if messages %}
+                            {% for category, message in messages %}
+                                <div class="alert alert-{{ category }}">{{ message }}</div>
+                            {% endfor %}
+                        {% endif %}
+                    {% endwith %}
+
+                    <form method="POST" class="needs-validation" novalidate>
+                        {{ form.csrf_token }}
+                        
+                        <h4 class="mb-3">Datos Personales</h4>
+                        <div class="mb-3">
+                            {{ form.nombre.label(class="form-label") }}
+                            {{ form.nombre(class="form-control" + (" is-invalid" if form.nombre.errors else ""), placeholder="Tu nombre completo") }}
+                            {% if form.nombre.errors %}
+                                <div class="invalid-feedback">{{ form.nombre.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control" + (" is-invalid" if form.email.errors else ""), placeholder="tu@email.com") }}
+                            {% if form.email.errors %}
+                                <div class="invalid-feedback">{{ form.email.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.telefono.label(class="form-label") }}
+                            {{ form.telefono(class="form-control" + (" is-invalid" if form.telefono.errors else ""), placeholder="Tu número de teléfono") }}
+                            {% if form.telefono.errors %}
+                                <div class="invalid-feedback">{{ form.telefono.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <h4 class="mb-3 mt-4">Datos de la Motocicleta</h4>
+                        <div class="mb-3">
+                            {{ form.marca_moto.label(class="form-label") }}
+                            {{ form.marca_moto(class="form-control" + (" is-invalid" if form.marca_moto.errors else ""), placeholder="Marca de la moto") }}
+                            {% if form.marca_moto.errors %}
+                                <div class="invalid-feedback">{{ form.marca_moto.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.modelo_moto.label(class="form-label") }}
+                            {{ form.modelo_moto(class="form-control" + (" is-invalid" if form.modelo_moto.errors else ""), placeholder="Modelo de la moto") }}
+                            {% if form.modelo_moto.errors %}
+                                <div class="invalid-feedback">{{ form.modelo_moto.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.placa.label(class="form-label") }}
+                            {{ form.placa(class="form-control" + (" is-invalid" if form.placa.errors else ""), placeholder="Placa de la moto") }}
+                            {% if form.placa.errors %}
+                                <div class="invalid-feedback">{{ form.placa.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.numero_motor.label(class="form-label") }}
+                            {{ form.numero_motor(class="form-control" + (" is-invalid" if form.numero_motor.errors else ""), placeholder="Número de motor de la moto") }}
+                            {% if form.numero_motor.errors %}
+                                <div class="invalid-feedback">{{ form.numero_motor.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <h4 class="mb-3 mt-4">Detalles de la Cita</h4>
+                        <div class="mb-3">
+                            {{ form.tipo_servicio.label(class="form-label") }}
+                            <select name="tipo_servicio" class="form-select{{ ' is-invalid' if form.tipo_servicio.errors else '' }}" required>
+                                <option value="">Selecciona un servicio</option>
+                                {% for servicio in servicios %}
+                                <option value="{{ servicio.id }}">{{ servicio.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                            {% if form.tipo_servicio.errors %}
+                                <div class="invalid-feedback">{{ form.tipo_servicio.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.fecha.label(class="form-label") }}
+                                {{ form.fecha(class="form-control" + (" is-invalid" if form.fecha.errors else ""), type="date") }}
+                                {% if form.fecha.errors %}
+                                    <div class="invalid-feedback">{{ form.fecha.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.hora.label(class="form-label") }}
+                                {{ form.hora(class="form-control" + (" is-invalid" if form.hora.errors else ""), type="time") }}
+                                {% if form.hora.errors %}
+                                    <div class="invalid-feedback">{{ form.hora.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.mensaje.label(class="form-label") }}
+                            {{ form.mensaje(class="form-control" + (" is-invalid" if form.mensaje.errors else ""), rows="3", placeholder="Información adicional o requerimientos especiales") }}
+                            {% if form.mensaje.errors %}
+                                <div class="invalid-feedback">{{ form.mensaje.errors[0] }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="text-center mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-calendar-check me-2"></i>Confirmar Cita
+                            </button>
+                            <a href="{{ url_for('index') }}" class="btn btn-secondary btn-lg ms-2">
+                                <i class="fas fa-times me-2"></i>Cancelar
+                            </a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Establecer fecha mínima como hoy
+    var today = new Date().toISOString().split('T')[0];
+    document.querySelector('input[type="date"]').min = today;
+    
+    // Validación del formulario
+    var form = document.querySelector('.needs-validation');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    }, false);
+});
+</script>
+{% endblock %} 

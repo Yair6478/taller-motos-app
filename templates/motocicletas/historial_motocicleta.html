@@ -1,0 +1,840 @@
+﻿{% extends 'base.html' %}
+
+{% block extra_css %}
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/historial_motocicleta.css') }}">
+{% endblock %}
+
+{% block title %}Historial de Motocicleta{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+
+    <!-- HERO -->
+    <div class="card border-0 shadow-lg rounded-4 mb-4 bg-primary text-white">
+        <div class="card-body p-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-lg-8">
+
+                    <div class="d-flex align-items-center">
+
+                        <div class="me-4">
+                            <i class="bi bi-bicycle display-1"></i>
+                        </div>
+
+                        <div>
+
+                            <h1 class="fw-bold mb-1">
+                                {{ moto.placa }}
+                            </h1>
+
+                            <h4 class="opacity-75 mb-3">
+                                {{ moto.marca }} {{ moto.modelo }}
+                            </h4>
+
+                            <div class="row">
+
+                                <div class="col-md-6 mb-2">
+                                    <i class="bi bi-person-circle me-2"></i>
+                                    <strong>Propietario:</strong>
+                                    {{ moto.cliente.nombre }}
+                                </div>
+
+                                <div class="col-md-6 mb-2">
+                                    <i class="bi bi-calendar-check me-2"></i>
+                                    Historial completo
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="col-lg-4 text-lg-end mt-4 mt-lg-0">
+
+                    <a href="#" class="btn btn-light me-2">
+                        <i class="bi bi-printer"></i>
+                        Imprimir
+                    </a>
+
+                    <a href="{{ url_for('listar_motocicletas') }}"
+                       class="btn btn-outline-light">
+                        <i class="bi bi-arrow-left"></i>
+                        Volver
+                    </a>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- TARJETAS -->
+    <div class="row g-4 mb-4">
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-tools display-5 text-primary"></i>
+
+                    <h2 class="fw-bold mt-3">
+                        {{ ordenes_trabajo|length }}
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Servicios realizados
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-calendar-event display-5 text-success"></i>
+
+                    <h2 class="fw-bold mt-3">
+                        {{ reservas|length }}
+                    </h2>
+
+                    <p class="text-muted mb-0">
+                        Citas registradas
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-person display-5 text-info"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        {{ moto.cliente.nombre }}
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Cliente
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-3">
+
+            <div class="card border-0 shadow-sm rounded-4 h-100">
+
+                <div class="card-body text-center">
+
+                    <i class="bi bi-bicycle display-5 text-warning"></i>
+
+                    <h5 class="fw-bold mt-3">
+                        {{ moto.marca }}
+                    </h5>
+
+                    <p class="text-muted mb-0">
+                        Marca
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ESTADO DEL MANTENIMIENTO -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+
+    <div class="card-header bg-white border-0 py-3">
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-speedometer2 text-primary me-2"></i>
+            Estado del Mantenimiento
+        </h3>
+    </div>
+
+    <div class="card-body">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-4 text-center">
+
+                {% if estado_mantenimiento.estado == 'Normal' %}
+
+                    <div class="text-success">
+                        <i class="bi bi-check-circle-fill display-3"></i>
+                    </div>
+
+                    <h4 class="fw-bold text-success mt-2">
+                        Mantenimiento al día
+                    </h4>
+
+                {% elif estado_mantenimiento.estado == 'Próximo' %}
+
+                    <div class="text-warning">
+                        <i class="bi bi-exclamation-triangle-fill display-3"></i>
+                    </div>
+
+                    <h4 class="fw-bold text-warning mt-2">
+                        Mantenimiento próximo
+                    </h4>
+
+                {% elif estado_mantenimiento.estado == 'Vencido' %}
+
+    <div class="text-danger">
+        <i class="bi bi-x-circle-fill display-3"></i>
+    </div>
+
+    <h4 class="fw-bold text-danger mt-2">
+        Mantenimiento vencido
+    </h4>
+
+    <p class="text-danger mb-0">
+        Se ha excedido en aproximadamente
+        <strong>{{ estado_mantenimiento.kilometros_excedidos }} km</strong>.
+    </p>
+
+{% else %}
+
+    <div class="text-secondary">
+        <i class="bi bi-question-circle-fill display-3"></i>
+    </div>
+
+    <h4 class="fw-bold text-secondary mt-2">
+        Revisar mantenimiento
+    </h4>
+
+{% endif %}
+
+            </div>
+
+
+            <div class="col-md-8">
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        <small class="text-muted">
+                            Kilometraje actual
+                        </small>
+
+                        <h4 class="fw-bold">
+                            {{ moto.kilometraje_actual|default(0) }} km
+                        </h4>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <small class="text-muted">
+                            Último mantenimiento
+                        </small>
+
+                        <h4 class="fw-bold">
+                            {{ moto.kilometraje_ultimo_mantenimiento|default(0) }} km
+                        </h4>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <small class="text-muted">
+                            Próximo mantenimiento
+                        </small>
+
+                        <h4 class="fw-bold text-primary">
+                            {{ estado_mantenimiento.proximo_mantenimiento }} km
+                        </h4>
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        <small class="text-muted">
+                            Kilómetros restantes
+                        </small>
+
+                        <h4 class="fw-bold">
+                            {{ estado_mantenimiento.kilometros_restantes }} km
+                        </h4>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <!-- INFORMACIÓN -->
+<div class="row g-4 mb-4">
+
+    <!-- Propietario -->
+    <div class="col-lg-6">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-header bg-white border-0 pt-4">
+                <h4 class="fw-bold mb-0">
+                    <i class="bi bi-person-circle text-primary me-2"></i>
+                    Propietario
+                </h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Nombre</small>
+                        <div class="fw-semibold">
+                            {{ moto.cliente.nombre }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Teléfono</small>
+                        <div class="fw-semibold">
+                            {{ moto.cliente.telefono or 'No registrado' }}
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <small class="text-muted">Correo</small>
+                        <div class="fw-semibold">
+                            {{ moto.cliente.email or 'No registrado' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Motocicleta -->
+    <div class="col-lg-6">
+
+        <div class="card border-0 shadow-sm rounded-4 h-100">
+
+            <div class="card-header bg-white border-0 pt-4">
+                <h4 class="fw-bold mb-0">
+                    <i class="bi bi-bicycle text-success me-2"></i>
+                    Motocicleta
+                </h4>
+            </div>
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Placa</small>
+                        <div class="fw-semibold">
+                            {{ moto.placa }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Marca</small>
+                        <div class="fw-semibold">
+                            {{ moto.marca }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Modelo</small>
+                        <div class="fw-semibold">
+                            {{ moto.modelo }}
+                        </div>
+                    </div>
+
+                    <div class="col-6 mb-3">
+                        <small class="text-muted">Color</small>
+                        <div class="fw-semibold">
+                            {{ moto.color or 'No registrado' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <small class="text-muted">Kilometraje</small>
+                        <div class="fw-semibold">
+                            {{ moto.kilometraje or 'No registrado' }}
+                        </div>
+                    </div>
+
+                    <div class="col-6">
+                        <small class="text-muted">Estado</small>
+                        <div>
+                            <span class="badge bg-success">
+                                Activa
+                            </span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+    <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+    <div class="card-header bg-white border-0 py-3">
+        <h4 class="fw-bold mb-0">
+            <i class="bi bi-calendar-check text-primary me-2"></i>
+            Historial de Citas
+        </h4>
+    </div>
+
+    <div class="card-body">
+
+        {% for reserva in reservas %}
+
+        <div class="border rounded-4 p-3 mb-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+
+                    <h5 class="mb-1">
+                        {{ reserva.tipo_servicio }}
+                    </h5>
+
+                    <small class="text-muted">
+                        {{ reserva.fecha_hora.strftime('%d/%m/%Y %H:%M') }}
+                    </small>
+
+                </div>
+
+                <div>
+
+                    {% if reserva.estado == 'Completado' %}
+                        <span class="badge bg-success">{{ reserva.estado }}</span>
+                    {% elif reserva.estado == 'En Proceso' %}
+                        <span class="badge bg-warning text-dark">{{ reserva.estado }}</span>
+                    {% else %}
+                        <span class="badge bg-primary">{{ reserva.estado }}</span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+            <hr>
+
+            <strong>Notas</strong>
+
+            <p class="mb-0">
+                {{ reserva.mensaje or 'Sin observaciones.' }}
+            </p>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-light border text-center">
+            No existen citas registradas.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- HISTORIAL DE KILOMETRAJE -->
+<div class="card border-0 shadow-sm rounded-4 mb-4">
+
+    <div class="card-header bg-white border-0 py-3">
+        <div class="d-flex justify-content-between align-items-center">
+
+    <h3 class="fw-bold mb-0">
+        <i class="bi bi-speedometer2 text-primary me-2"></i>
+        Historial de Kilometraje
+    </h3>
+
+    <a href="{{ url_for('registrar_kilometraje', moto_id=moto.id) }}"
+       class="btn btn-primary">
+        <i class="bi bi-plus-circle me-1"></i>
+        Registrar kilometraje
+    </a>
+
+</div>
+    </div>
+
+    <div class="card-body">
+
+        {% for registro in historial_kilometraje %}
+
+        <div class="border rounded-4 p-3 mb-3">
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+                    <h5 class="mb-1">
+                        {{ registro.kilometraje }} km
+                    </h5>
+
+                    <small class="text-muted">
+                        {{ registro.fecha_registro.strftime('%d/%m/%Y %H:%M') }}
+                    </small>
+                </div>
+
+                <span class="badge bg-primary">
+                    {{ registro.motivo or 'Sin motivo' }}
+                </span>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-light border text-center">
+            No existen registros de kilometraje.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+<!-- HISTORIAL DE MANTENIMIENTOS -->
+<div class="card border-0 shadow rounded-4 mb-4">
+
+    <div class="card-header bg-white border-0 py-3">
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-wrench-adjustable text-success me-2"></i>
+            Historial de Mantenimientos
+        </h3>
+    </div>
+
+    <div class="card-body">
+
+        {% for mantenimiento in historial_mantenimientos %}
+
+        <div class="border rounded-4 p-3 mb-3">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <h5 class="fw-bold mb-2">
+                        <i class="bi bi-check-circle-fill text-success me-2"></i>
+                        Mantenimiento realizado
+                    </h5>
+
+                    <p class="mb-1">
+                        <strong>Kilometraje:</strong>
+                        {{ mantenimiento.kilometraje }} km
+                    </p>
+
+                    <p class="mb-1">
+                        <strong>Fecha:</strong>
+                        {{ mantenimiento.fecha.strftime('%d/%m/%Y %H:%M') }}
+                    </p>
+
+                    <p class="mb-0">
+                        <strong>Descripción:</strong>
+                        {{ mantenimiento.descripcion }}
+                    </p>
+
+                </div>
+
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    <span class="badge bg-success fs-6">
+                        Completado
+                    </span>
+
+                    {% if mantenimiento.orden_trabajo_id %}
+                    <div class="mt-2">
+                        <small class="text-muted">
+                            Orden de trabajo #{{ mantenimiento.orden_trabajo_id }}
+                        </small>
+                    </div>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-light border text-center">
+            <i class="bi bi-info-circle me-2"></i>
+            No existen mantenimientos registrados.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+
+    <!-- HISTORIAL DE SERVICIOS -->
+<div class="card border-0 shadow rounded-4 mb-4">
+
+    <div class="card-header bg-white border-0 py-3">
+        <h3 class="fw-bold mb-0">
+            <i class="bi bi-tools text-primary me-2"></i>
+            Historial de Servicios
+        </h3>
+    </div>
+
+    <div class="card-body">
+
+        {% for orden in ordenes_trabajo %}
+
+        <div class="card border-0 shadow-sm rounded-4 mb-4">
+
+            <div class="card-body">
+
+                <div class="row">
+
+                    <div class="col-lg-8">
+
+                        <div class="d-flex align-items-center mb-3">
+
+                            <div class="me-3">
+                                <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
+                                     style="width:60px;height:60px;">
+                                    <i class="bi bi-wrench-adjustable fs-3"></i>
+                                </div>
+                            </div>
+
+                            <div>
+
+                                <h4 class="fw-bold mb-1">
+                                    Orden #{{ orden.id }}
+                                </h4>
+
+                                <small class="text-muted">
+                                    {{ orden.fecha_inicio.strftime('%d/%m/%Y') }}
+                                </small>
+
+                            </div>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <strong>Técnico</strong>
+
+                            <p class="mb-0">
+                                {{ orden.tecnico.nombre_usuario }}
+                            </p>
+
+                        </div>
+
+                        <div class="mb-3">
+
+                            <strong>Diagnóstico</strong>
+
+                            <p class="mb-0">
+                                {{ orden.diagnostico or "Sin diagnóstico registrado." }}
+                            </p>
+
+                        </div>
+
+                        <div>
+
+                            <strong>Servicios adicionales</strong>
+
+                            <div class="mt-2">
+
+                                {% for servicio in orden.servicios_adicionales %}
+
+                                    <span class="badge bg-info me-1 mb-1">
+                                        {{ servicio.nombre }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        No registra servicios adicionales.
+                                    </span>
+
+                                {% endfor %}
+
+                            </div>
+
+                            <hr>
+
+<strong>Repuestos utilizados</strong>
+
+<div class="mt-2">
+
+    {% for solicitud in orden.repuestos %}
+
+        {% if solicitud.estado == 'Aprobado' %}
+
+            <span class="badge bg-success me-1 mb-1">
+                {{ solicitud.repuesto.nombre }}
+                ({{ solicitud.cantidad }})
+            </span>
+
+        {% endif %}
+
+    {% else %}
+
+        <span class="text-muted">
+            No se utilizaron repuestos.
+        </span>
+
+    {% endfor %}
+
+</div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-lg-4">
+
+                        <div class="card bg-light border-0 rounded-4">
+
+                            <div class="card-body">
+
+                                <h6 class="fw-bold">
+                                    Estado
+                                </h6>
+
+                                {% if orden.estado == 'Finalizada' %}
+
+                                    <span class="badge bg-success fs-6">
+                                        {{ orden.estado }}
+                                    </span>
+
+                                {% elif orden.estado == 'En Proceso' %}
+
+                                    <span class="badge bg-warning text-dark fs-6">
+                                        {{ orden.estado }}
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-secondary fs-6">
+                                        {{ orden.estado }}
+                                    </span>
+
+                                {% endif %}
+
+                                <hr>
+
+                                <h6 class="fw-bold">
+                                    Fecha
+                                </h6>
+
+                                <p>
+                                    {{ orden.fecha_inicio.strftime('%d/%m/%Y') }}
+                                </p>
+
+                                <hr>
+
+                                <button class="btn btn-outline-primary w-100">
+                                    <i class="bi bi-eye"></i>
+                                    Ver detalle
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        {% else %}
+
+        <div class="alert alert-light border text-center">
+            No existen órdenes de trabajo registradas.
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</div>
+
+    <div class="d-flex justify-content-between align-items-center mt-5">
+
+    <a href="{{ url_for('listar_motocicletas') }}"
+       class="btn btn-outline-secondary btn-lg rounded-pill">
+
+        <i class="bi bi-arrow-left"></i>
+        Volver
+
+    </a>
+
+    <div>
+
+        <button class="btn btn-success btn-lg rounded-pill me-2">
+
+            <i class="bi bi-printer"></i>
+            Imprimir
+
+        </button>
+
+        <button class="btn btn-primary btn-lg rounded-pill">
+
+            <i class="bi bi-file-earmark-pdf"></i>
+            Exportar PDF
+
+        </button>
+
+    </div>
+
+</div>
+
+</div> <!-- Fin container-fluid -->
+
+{% endblock %}

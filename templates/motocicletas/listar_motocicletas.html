@@ -1,0 +1,248 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Lista de Motocicletas{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Lista de Motocicletas</h2>
+    
+    <!-- Filtros de búsqueda -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="GET" class="row g-3">
+                <div class="col-md-4">
+                    <label for="placa" class="form-label">Buscar por Placa</label>
+                    <input type="text" class="form-control" id="placa" name="placa" value="{{ request.args.get('placa', '') }}">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="cliente" class="form-label">Buscar por Cliente</label>
+                    <input type="text" class="form-control" id="cliente" name="cliente" value="{{ request.args.get('cliente', '') }}">
+                </div>
+
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary me-2">
+                        Buscar
+                    </button>
+
+                    <a href="{{ url_for('listar_motocicletas') }}" class="btn btn-secondary">
+                        Limpiar
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Tabla de motocicletas -->
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+
+            <thead>
+                <tr>
+                    <th>Placa</th>
+                    <th>Marca</th>
+                    <th>Modelo</th>
+                    <th>Cliente</th>
+                    <th>Kilometraje</th>
+                    <th>Mantenimiento</th>
+                    <th>Revisiones sugeridas</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for moto in motocicletas %}
+
+                <tr>
+
+                    <td>
+                        {{ moto.placa }}
+                    </td>
+
+                    <td>
+                        {{ moto.marca }}
+                    </td>
+
+                    <td>
+                        {{ moto.modelo }}
+                    </td>
+
+                    <td>
+                        {{ moto.cliente.nombre }}
+                    </td>
+
+                    <!-- Kilometraje -->
+                    <td>
+                        <strong>
+                            {{ "{:,}".format(moto.kilometraje_actual).replace(",", ".") }}
+                        </strong> km
+
+                        <br>
+
+                        <small class="text-muted">
+                            Último:
+                            {{ "{:,}".format(moto.kilometraje_ultimo_mantenimiento).replace(",", ".") }}
+                            km
+                        </small>
+                    </td>
+
+                    <!-- Estado de mantenimiento -->
+                    <td>
+
+                        {% set recomendacion = recomendaciones[moto.id] %}
+
+                        {% if recomendacion.estado == 'normal' %}
+
+    <span class="badge bg-success">
+        <i class="fas fa-check-circle"></i>
+        Al día
+    </span>
+
+    <br>
+
+    <small class="text-success">
+        <i class="fas fa-road"></i>
+        {{ recomendacion.mensaje }}
+    </small>
+
+{% elif recomendacion.estado == 'proximo' %}
+
+    <span class="badge bg-warning text-dark">
+        <i class="fas fa-exclamation-triangle"></i>
+        Próximo
+    </span>
+
+    <br>
+
+    <small class="text-warning">
+        <i class="fas fa-road"></i>
+        {{ recomendacion.mensaje }}
+    </small>
+
+{% elif recomendacion.estado == 'vencido' %}
+
+    <span class="badge bg-danger">
+        <i class="fas fa-exclamation-triangle"></i>
+        Vencido
+    </span>
+
+    <br>
+
+    <small class="text-danger">
+        <i class="fas fa-road"></i>
+        {{ recomendacion.mensaje }}
+    </small>
+
+{% elif recomendacion.estado == 'urgente' %}
+
+    <span class="badge bg-danger">
+        <i class="fas fa-exclamation-circle"></i>
+        Recomendado
+    </span>
+
+    <br>
+
+    <small class="text-danger">
+        <i class="fas fa-road"></i>
+        {{ recomendacion.mensaje }}
+    </small>
+
+{% else %}
+
+    <span class="badge bg-secondary">
+        <i class="fas fa-question-circle"></i>
+        Revisar
+    </span>
+
+    <br>
+
+    <small class="text-muted">
+        <i class="fas fa-road"></i>
+        {{ recomendacion.mensaje }}
+    </small>
+
+{% endif %}
+
+                    </td>
+
+                    <!-- Revisiones sugeridas -->
+                    <td>
+
+                        {% set revisiones = recomendaciones_servicio[moto.id] %}
+
+                        <ul class="mb-0 ps-3">
+
+                            {% for revision in revisiones %}
+
+                                <li>
+                                    {{ revision }}
+                                </li>
+
+                            {% endfor %}
+
+                        </ul>
+
+                    </td>
+
+                    <!-- Acciones -->
+                    <td>
+
+                        <div class="btn-group" role="group">
+
+                            <a href="{{ url_for('editar_motocicleta', moto_id=moto.id) }}"
+                               class="btn btn-sm btn-warning">
+
+                                <i class="fas fa-edit"></i>
+                                Editar
+
+                            </a>
+
+                            <a href="{{ url_for('historial_motocicleta', moto_id=moto.id) }}"
+                               class="btn btn-sm btn-info">
+
+                                <i class="fas fa-history"></i>
+                                Historial
+
+                            </a>
+
+                            {% set recomendacion = recomendaciones[moto.id] %}
+
+                            {% if recomendacion.estado in ['proximo', 'vencido'] %}
+
+                                <a href="{{ url_for('recordatorio_whatsapp', moto_id=moto.id) }}"
+                                   class="btn btn-sm btn-success"
+                                   target="_blank">
+
+                                    <i class="fab fa-whatsapp"></i>
+                                    WhatsApp
+
+                                </a>
+
+                            {% endif %}
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="8" class="text-center">
+                        No se encontraron motocicletas
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+{% endblock %}

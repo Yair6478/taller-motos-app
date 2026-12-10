@@ -1,0 +1,150 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Movimientos de Inventario{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow">
+
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                <i class="fas fa-exchange-alt"></i>
+                Movimientos de Inventario
+            </h3>
+
+            <a href="{{ url_for('catalogo_precios') }}" class="btn btn-light">
+                <i class="fas fa-arrow-left"></i>
+                Volver al Catálogo
+            </a>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+
+                <div class="col-md-6">
+                    <input type="text"
+                           id="buscarMovimiento"
+                           class="form-control"
+                           placeholder="Buscar repuesto, usuario o motivo...">
+                </div>
+
+                <div class="col-md-6 text-end">
+                    <span class="badge bg-primary fs-6">
+                        Total movimientos:
+                        {{ movimientos|length }}
+                    </span>
+                </div>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-bordered table-hover align-middle" id="tablaMovimientos">
+
+                    <thead class="table-dark">
+
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Repuesto</th>
+                            <th>Tipo</th>
+                            <th>Cantidad</th>
+                            <th>Usuario</th>
+                            <th>Motivo</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for movimiento in movimientos %}
+
+                        <tr>
+
+                            <td>
+                                {{ movimiento.fecha.strftime('%d/%m/%Y %H:%M') }}
+                            </td>
+
+                            <td>
+                                {{ movimiento.repuesto.nombre }}
+                            </td>
+
+                            <td>
+
+                                {% if movimiento.tipo_movimiento|lower == 'entrada' %}
+
+                                    <span class="badge bg-success">
+                                        Entrada
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="badge bg-danger">
+                                        Salida
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <strong>
+                                    {{ movimiento.cantidad }}
+                                </strong>
+
+                            </td>
+
+                            <td>
+
+                                {{ movimiento.usuario.nombre_usuario }}
+
+                            </td>
+
+                            <td>
+
+                                {{ movimiento.motivo }}
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+                    </div>
+
+    </div>
+
+</div>
+
+<script>
+
+document.getElementById("buscarMovimiento").addEventListener("keyup", function () {
+
+    let filtro = this.value.toLowerCase();
+
+    let filas = document.querySelectorAll("#tablaMovimientos tbody tr");
+
+    filas.forEach(function(fila){
+
+        let texto = fila.textContent.toLowerCase();
+
+        if(texto.includes(filtro)){
+            fila.style.display = "";
+        }else{
+            fila.style.display = "none";
+        }
+
+    });
+
+});
+
+</script>
+
+{% endblock %}

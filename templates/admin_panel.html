@@ -1,0 +1,724 @@
+
+{% extends "base.html" %}
+
+{% block title %}Panel de Administrador - Taller de Motos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabecera del Panel -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="display-4 fw-bold text-danger mb-1">
+                        <i class="fas fa-motorcycle"></i> Familia Motera
+                    </h1>
+                    <p class="text-muted mb-0">Panel Administrativo</p>
+                </div>
+                <div class="text-end">
+                    <span class="badge bg-danger fs-6">Administrador</span>
+                    <br><br>
+                    <small class="text-secondary">
+                        <i class="fas fa-user-circle"></i> {{ current_user.nombre_usuario }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- BUSCADOR GLOBAL -->
+    <div class="card shadow-sm mb-4 border-0">
+        <div class="card-body">
+            <form method="GET" action="{{ url_for('admin_panel') }}">
+                <div class="input-group input-group-lg">
+                    <span class="input-group-text bg-primary text-white">
+                        <i class="fas fa-search"></i>
+                    </span>
+                    <input
+                        type="text"
+                        class="form-control"
+                        name="buscar"
+                        placeholder="Buscar cliente..."
+                        value="{{ request.args.get('buscar', '') }}">
+                    <button class="btn btn-success" type="submit">
+                        <i class="fas fa-search"></i> Buscar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================= -->
+<!-- TARJETAS DEL DASHBOARD -->
+<!-- ========================= -->
+
+<div class="row g-3 mb-4">
+
+    <!-- CLIENTES -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('listar_clientes') }}" class="text-decoration-none">
+            <div class="card dashboard-card h-100" style="cursor:pointer" onclick="location.hash='ordenes-trabajo'">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-uppercase text-muted fw-bold">
+                            Clientes
+                        </small>
+                        <h1 class="fw-bold text-danger mb-0">
+                            {{ total_clientes }}
+                        </h1>
+                    </div>
+
+                    <div class="dashboard-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- MOTOCICLETAS -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('listar_motocicletas') }}" class="text-decoration-none">
+            <div class="card bg-success text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small>Motocicletas</small>
+                        <h2>{{ total_motos }}</h2>
+                    </div>
+
+                    <i class="fas fa-motorcycle fa-3x"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- REPUESTOS -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('listar_repuestos') }}" class="text-decoration-none">
+            <div class="card bg-warning text-dark shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small>Repuestos</small>
+                        <h2>{{ total_repuestos }}</h2>
+                    </div>
+
+                    <i class="fas fa-boxes fa-3x"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- STOCK BAJO -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('catalogo_precios', filtro='bajo') }}"
+           class="text-decoration-none">
+
+            <div class="card bg-danger text-white shadow h-100">
+
+                <div class="card-body d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <small>Stock Bajo</small>
+                        <h2>{{ stock_bajo }}</h2>
+                        <small>Revisar inventario</small>
+                    </div>
+
+                    <i class="fas fa-exclamation-triangle fa-3x"></i>
+
+                </div>
+
+            </div>
+
+        </a>
+    </div>
+
+    <!-- INGRESOS -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('ingresos') }}"
+           class="text-decoration-none">
+
+            <div class="card bg-dark text-white shadow h-100">
+
+                <div class="card-body d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <small>Ingresos</small>
+
+                        <h2>
+                            ${{ "{:,.0f}".format(ingresos_totales) }}
+                        </h2>
+
+                        <small>Ver recibos de caja pagados</small>
+                    </div>
+
+                    <i class="fas fa-dollar-sign fa-3x"></i>
+
+                </div>
+
+            </div>
+
+        </a>
+    </div>
+
+    <!-- CITAS PENDIENTES -->
+    <div class="col-lg-4 col-md-6">
+        <a href="{{ url_for('citas_pendientes') }}"
+           class="text-decoration-none">
+
+            <div class="card bg-info text-white shadow h-100">
+
+                <div class="card-body d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <small>Citas Pendientes</small>
+
+                        <h2>
+                            {{ stats.citas_pendientes }}
+                        </h2>
+
+                        <small>Ver citas</small>
+                    </div>
+
+                    <i class="fas fa-calendar-alt fa-3x"></i>
+
+                </div>
+
+            </div>
+
+        </a>
+    </div>
+
+
+    <!-- MOTOS REPRESADAS -->
+    <div class="col-lg-4 col-md-6" id="fm-card-motos-represadas">
+        <a href="{{ url_for('fm_motos_represadas') }}" class="text-decoration-none">
+            <div class="card bg-danger text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small>Motos Represadas</small>
+                        <h5 class="fw-bold mb-1">Ver módulo</h5>
+                        <small>Órdenes en seguimiento</small>
+                    </div>
+                    <i class="fas fa-tools fa-3x"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- RECORDATORIOS WHATSAPP -->
+    <div class="col-lg-4 col-md-6" id="fm-card-recordatorios-whatsapp">
+        <a href="{{ url_for('fm_recordatorios_whatsapp') }}" class="text-decoration-none">
+            <div class="card bg-success text-white shadow h-100">
+                <div class="card-body d-flex justify-content-between align-items-center">
+                    <div>
+                        <small>Recordatorios WhatsApp</small>
+                        <h5 class="fw-bold mb-1">Abrir envío</h5>
+                        <small>Avisos a clientes</small>
+                    </div>
+                    <i class="fab fa-whatsapp fa-3x"></i>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+    <!-- Gráficas de Estado -->
+    <div class="row mb-4">
+        <div class="col-lg-6 mb-3 mb-lg-0">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-chart-bar"></i> Estado de las Órdenes</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height:280px;">
+                        <canvas id="graficaOrdenes"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow border-0 h-100">
+                <div class="card-header bg-danger text-white">
+                    <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Estado de los Recibos de Caja</h5>
+                </div>
+                <div class="card-body">
+                    <div style="height:280px;">
+                        <canvas id="graficaFacturas"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sección de Estadísticas detalladas -->
+    <div class="row mb-4">
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="card dashboard-card h-100" style="cursor:pointer" onclick="location.hash='ordenes-trabajo'">
+                <div class="card-body">
+                    <h5 class="card-title">Órdenes de Trabajo</h5>
+                    <div class="mt-3">
+                        <p class="mb-1">Activas: <span class="h4">{{ stats.ordenes_activas }}</span></p>
+                        <p class="mb-1">Finalizadas: <span class="h4">{{ stats.ordenes_finalizadas }}</span></p>
+                        <p class="mb-0">Total: <span class="h4">{{ stats.ordenes_activas + stats.ordenes_finalizadas }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4 mb-3 mb-md-0">
+            <div class="card dashboard-card text-white h-100 bg-secondary" style="cursor:pointer" onclick="location.hash='citas-pendientes'">
+                <div class="card-body">
+                    <h5 class="card-title">Citas</h5>
+                    <div class="mt-3">
+                        <p class="mb-1">Pendientes: <span class="h4">{{ stats.citas_pendientes }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-4">
+            <div class="card dashboard-card text-white h-100 bg-dark" style="cursor:pointer" onclick="location.hash='recibos de caja'">
+                <div class="card-body">
+                    <h5 class="card-title text-danger fw-bold">Recibos de Caja</h5>
+                    <div class="mt-3">
+                        <p class="mb-1">Pendientes: <span class="h4">{{ stats.facturas_pendientes }}</span></p>
+                        <p class="mb-1">Pagadas: <span class="h4">{{ stats.facturas_pagadas }}</span></p>
+                        <p class="mb-0">Anuladas: <span class="h4">{{ stats.facturas_anuladas }}</span></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MANTENIMIENTOS RECOMENDADOS -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between align-items-center">
+
+                    <div>
+                        <h5 class="card-title fw-bold mb-2">
+                            <i class="fas fa-tools text-danger"></i>
+                            Mantenimientos recomendados
+                        </h5>
+
+                        <p class="text-muted mb-0">
+                            Motocicletas que podrían necesitar mantenimiento
+                        </p>
+                    </div>
+
+                    <div class="text-end">
+                        <span class="display-6 fw-bold text-danger">
+                            0
+                        </span>
+
+                        <p class="text-muted mb-0">
+                            Recomendaciones
+                        </p>
+                    </div>
+
+                </div>
+
+                <hr>
+
+                <div class="text-end">
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            disabled>
+                        <i class="fas fa-eye"></i>
+                        Ver recomendaciones
+                    </button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+    <!-- Órdenes de Trabajo -->
+    <div class="card mb-4" id="ordenes-trabajo">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-tools"></i> Órdenes de Trabajo</h5>
+        </div>
+        <div class="card-body">
+            {% if request.args.get('buscar') %}
+                <p><strong>Búsqueda:</strong> {{ request.args.get('buscar') }}</p>
+            {% endif %}
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Técnico</th>
+                            <th>Estado</th>
+                            <th>Fecha</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orden in ordenes_trabajo %}
+    <tr>
+        ...
+    </tr>
+{% else %}
+    <tr>
+        <td colspan="7" class="text-center">
+            No hay órdenes de trabajo registradas
+        </td>
+    </tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+</div>
+</div>
+
+
+<!-- =============================== -->
+<!-- MOTOS LISTAS PARA ENTREGAR -->
+<!-- =============================== -->
+
+<div class="card mb-4 border-0 shadow-sm">
+
+    <div class="card-header bg-success text-white py-3">
+        <h5 class="mb-0 fw-bold">
+            <i class="fas fa-motorcycle"></i>
+            Motos listas para entregar
+        </h5>
+    </div>
+
+    <div class="card-body">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Cliente</th>
+                        <th>Estado de la Orden</th>
+                        <th>Recibo de Caja</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for orden in ordenes_listas_entrega %}
+
+                    <tr>
+                        <td class="fw-bold">
+                            #{{ orden.id }}
+                        </td>
+
+                        <td>
+                            {{ orden.reserva_servicio.nombre_cliente }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                Completada
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                Pagada
+                            </span>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}"
+                               class="btn btn-sm btn-primary">
+                                <i class="fas fa-eye"></i>
+                                Ver orden
+                            </a>
+                        </td>
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+                        <td colspan="5"
+                            class="text-center text-muted py-4">
+                            No hay motos listas para entregar
+                        </td>
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- Citas Pendientes -->
+<div class="card mb-4" id="citas-pendientes">
+    <div class="card-header bg-warning text-white d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <i class="fas fa-calendar"></i> Citas Pendientes
+        </h5>
+    </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Cliente</th>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cita in citas_pendientes %}
+                        <tr>
+                            <td>{{ cita.fecha_hora.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>{{ cita.nombre_cliente }}</td>
+                            <td>{{ cita.tipo_servicio_rel.nombre }}</td>
+                            <td>
+                                <span class="badge bg-warning">{{ cita.estado }}</span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="4" class="text-center">No hay citas pendientes</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recibos de Caja -->
+    <div class="card mb-4" id="recibos de caja">
+        <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0"><i class="fas fa-file-invoice-dollar"></i> Recibos de Caja</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Número</th>
+                            <th>Cliente</th>
+                            <th>Fecha</th>
+                            <th>Total</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for factura in facturas %}
+                        <tr>
+                            <td><a href="{{ url_for('ver_recibo_caja', factura_id=factura.id) }}" class="text-decoration-none fw-bold">{{ factura.numero_factura }}</a></td>
+                            <td>{{ factura.orden_trabajo.reserva_servicio.nombre_cliente }}</td>
+                            <td>{{ factura.fecha_emision.strftime('%Y-%m-%d') }}</td>
+                            <td>${{ "{:,.2f}".format(factura.total) }}</td>
+                            <td>
+                                <span class="badge {% if factura.estado == 'Pendiente' %}bg-warning
+                                                  {% elif factura.estado == 'Pagada' %}bg-success
+                                                  {% else %}bg-danger{% endif %}">
+                                    {{ factura.estado }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center">No hay recibos de caja registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gestión de Usuarios -->
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0"><i class="fas fa-users"></i> Gestión de Usuarios</h5>
+        </div>
+        <div class="card-body">
+            <form action="{{ url_for('registrar_usuario') }}" method="POST">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="nombre_completo" class="form-label">Nombre completo</label>
+                            <input type="text" class="form-control" id="nombre_completo" name="nombre_completo">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="nombre_usuario" class="form-label">Nombre de Usuario</label>
+                            <input type="text" class="form-control" id="nombre_usuario" name="nombre_usuario" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="password" class="form-label">Contraseña</label>
+                            <input type="password" class="form-control" id="password" name="password" required>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-3">
+                            <label for="rol" class="form-label">Rol</label>
+                            <select class="form-select" id="rol" name="rol" required>
+                                <option value="">Seleccionar rol</option>
+                                <option value="admin">Administrador</option>
+                                <option value="recepcionista">Recepcionista</option>
+                                <option value="mecanico">Técnico</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Registrar Usuario</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Lista de Usuarios -->
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0"><i class="fas fa-user-list"></i> Usuarios Registrados</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Usuario</th>
+                            <th>Rol</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for usuario in usuarios %}
+                        <tr>
+                            <td>{{ usuario.nombre_usuario }}</td>
+                            <td>
+                                <span class="badge {% if usuario.rol == 'admin' %}bg-danger
+                                                  {% elif usuario.rol == 'recepcionista' %}bg-success
+                                                  {% else %}bg-info{% endif %}">
+                                    {{ usuario.rol|title }}
+                                </span>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('editar_usuario', usuario_id=usuario.id) }}" class="btn btn-warning btn-sm">
+    <i class="fas fa-edit"></i> Editar
+</a>
+                                {% if usuario.nombre_usuario != 'admin' %}
+                                <a href="{{ url_for('eliminar_usuario', id=usuario.id) }}"
+                                   class="btn btn-danger btn-sm"
+                                   onclick="return confirm('¿Está seguro de eliminar este usuario?')">
+                                    <i class="fas fa-trash"></i> Eliminar
+                                </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Otras Acciones -->
+    <div class="card mb-4">
+        <div class="card-header bg-danger text-white">
+            <h5 class="card-title mb-0"><i class="fas fa-cogs"></i> Otras Acciones</h5>
+        </div>
+        <div class="card-body">
+            <a href="{{ url_for('listar_repuestos') }}" class="btn btn-danger">
+                <i class="fas fa-boxes"></i> Gestionar Repuestos
+            </a>
+            <a href="{{ url_for('listar_servicios') }}" class="btn btn-outline-danger">
+                <i class="fas fa-wrench"></i> Gestionar Servicios
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    // Gráfica de Órdenes
+    const ctx = document.getElementById("graficaOrdenes");
+    if (ctx) {
+        new Chart(ctx, {
+            type: "bar",
+            data: {
+                labels: ["Activas", "Finalizadas"],
+                datasets: [{
+                    data: {{ grafica_ordenes | tojson }},
+                    backgroundColor: [
+                        "#d90429",
+                        "#343a40"
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+
+    // Gráfica de Recibos de Caja
+    const ctxFacturas = document.getElementById("graficaFacturas");
+    if (ctxFacturas) {
+        new Chart(ctxFacturas, {
+            type: "doughnut",
+            data: {
+                labels: ["Pagadas", "Pendientes", "Anuladas"],
+                datasets: [{
+                    data: {{ grafica_facturas | tojson }},
+                    backgroundColor: [
+                        "#d90429",
+                        "#6c757d",
+                        "#212529"
+                    ]
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
+        });
+    }
+});
+</script>
+{% endblock %}
+
+
+
+
+
+
+
+
+
+
+
+
+

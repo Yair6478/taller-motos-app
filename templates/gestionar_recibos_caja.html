@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Gestión de Recibos de Caja</h2>
+    
+    <!-- Mensajes de alerta -->
+    <div id="alertContainer"></div>
+
+    <!-- Tabla de recibos de caja -->
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Nº Recibo de Caja</th>
+                    <th>Cliente</th>
+                    <th>Fecha</th>
+                    <th>Subtotal</th>
+                    <th>IVA</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for factura in facturas %}
+                <tr>
+                    <td>{{ factura.numero_factura }}</td>
+                    <td>{{ factura.reserva_servicio.nombre_cliente }}</td>
+                    <td>{{ factura.fecha_emision.strftime('%d/%m/%Y') }}</td>
+                    <td>${{ "%.2f"|format(factura.subtotal|float) }}</td>
+                    <td>${{ "%.2f"|format(factura.iva|float) }}</td>
+                    <td>${{ "%.2f"|format(factura.total|float) }}</td>
+                    <td>
+                        <span class="badge {% if factura.estado == 'Pagada' %}bg-success{% elif factura.estado == 'Pendiente' %}bg-warning{% else %}bg-danger{% endif %}">
+                            {{ factura.estado }}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="btn-group">
+                            <a href="{{ url_for('ver_recibo_caja', factura_id=factura.id) }}" class="btn btn-sm btn-info">
+                                <i class="fas fa-eye"></i> Ver
+                            </a>
+                            <a href="{{ url_for('editar_recibo_caja', factura_id=factura.id) }}" class="btn btn-sm btn-warning">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <button onclick="eliminarReciboCaja({{ factura.id }})" class="btn btn-sm btn-danger">
+                                <i class="fas fa-trash"></i> Eliminar
+                            </button>
+                            <a href="{{ url_for('imprimir_factura', factura_id=factura.id) }}" class="btn btn-sm btn-secondary">
+                                <i class="fas fa-print"></i> Imprimir
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal de confirmación para eliminar -->
+<div class="modal fade" id="confirmarEliminarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro que desea eliminar esta recibo de caja?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-danger" id="btnConfirmarEliminar">Eliminar</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function eliminarReciboCaja(facturaId) {
+    const modal = new bootstrap.Modal(document.getElementById('confirmarEliminarModal'));
+    modal.show();
+    
+    document.getElementById('btnConfirmarEliminar').onclick = function() {
+        fetch(`/eliminar_recibo_caja/${facturaId}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                location.reload();
+            } else {
+                mostrarAlerta('Error al eliminar la recibo de caja: ' + data.message, 'danger');
+            }
+        })
+        .catch(error => {
+            mostrarAlerta('Error al eliminar la recibo de caja', 'danger');
+        })
+        .finally(() => {
+            modal.hide();
+        });
+    };
+}
+
+function mostrarAlerta(mensaje, tipo) {
+    const alertContainer = document.getElementById('alertContainer');
+    const alert = document.createElement('div');
+    alert.className = `alert alert-${tipo} alert-dismissible fade show`;
+    alert.innerHTML = `
+        ${mensaje}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    alertContainer.appendChild(alert);
+    setTimeout(() => alert.remove(), 5000);
+}
+</script>
+{% endblock %} 

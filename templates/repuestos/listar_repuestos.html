@@ -1,0 +1,82 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Gestión de Repuestos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Gestión de Repuestos</h2>
+
+    <div>
+        <a href="{{ url_for('catalogo_precios') }}" class="btn btn-warning me-2">
+            <i class="fas fa-list"></i> Catálogo de Precios
+        </a>
+
+        <a href="{{ url_for('crear_repuesto') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Repuesto
+        </a>
+    </div>
+</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Stock</th>
+                            <th>Última Actualización</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for repuesto in repuestos %}
+                        <tr>
+                            <td>{{ repuesto.codigo }}</td>
+                            <td>{{ repuesto.nombre }}</td>
+                            <td>{{ repuesto.descripcion or 'N/A' }}</td>
+                            <td>${{ "{:,.2f}".format(repuesto.precio) }}</td>
+                            <td>
+                                <span class="badge {% if repuesto.stock > 10 %}bg-success
+                                                  {% elif repuesto.stock > 0 %}bg-warning
+                                                  {% else %}bg-danger{% endif %}">
+                                    {{ repuesto.stock }}
+                                </span>
+                            </td>
+                            <td>{{ repuesto.fecha_actualizacion.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+                                <a href="{{ url_for('editar_repuesto', repuesto_id=repuesto.id) }}" class="btn btn-info btn-sm">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <form action="{{ url_for('eliminar_repuesto_catalogo', repuesto_id=repuesto.id) }}" method="POST" class="d-inline">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('¿Estás seguro de que deseas eliminar este repuesto?');">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="7" class="text-center">No hay repuestos registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

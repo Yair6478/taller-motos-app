@@ -1,0 +1,167 @@
+﻿{% extends 'base.html' %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold">
+                <i class="fas fa-motorcycle"></i>
+                Editar Motocicleta
+            </h2>
+
+            <p class="text-muted mb-0">
+                Actualiza la información de la motocicleta.
+            </p>
+        </div>
+    </div>
+
+    <div class="card shadow-sm">
+
+        <div class="card-header bg-dark text-white">
+            <h5 class="mb-0">
+                <i class="fas fa-edit"></i>
+                Datos de la motocicleta
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <form method="POST">
+
+                {{ form.hidden_tag() }}
+
+                <div class="row">
+
+                    <div class="col-md-6 mb-3">
+
+                        {{ form.marca.label(class="form-label fw-bold") }}
+
+                        {{ form.marca(
+                            class="form-control",
+                            placeholder="Ejemplo: Honda"
+                        ) }}
+
+                        {% if form.marca.errors %}
+                            {% for error in form.marca.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+    {{ form.kilometraje_actual.label(class="form-label fw-bold") }}
+
+    {{ form.kilometraje_actual(
+        class="form-control",
+        placeholder="Ejemplo: 3000"
+    ) }}
+
+    {% if form.kilometraje_actual.errors %}
+        {% for error in form.kilometraje_actual.errors %}
+            <div class="text-danger small">
+                {{ error }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+</div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        {{ form.modelo.label(class="form-label fw-bold") }}
+
+                        {{ form.modelo(
+                            class="form-control",
+                            placeholder="Ejemplo: CB190R"
+                        ) }}
+
+                        {% if form.modelo.errors %}
+                            {% for error in form.modelo.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        {{ form.placa.label(class="form-label fw-bold") }}
+
+                        {{ form.placa(
+                            class="form-control",
+                            placeholder="Ejemplo: ABC12D"
+                        ) }}
+
+                        {% if form.placa.errors %}
+                            {% for error in form.placa.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="col-md-6 mb-3">
+
+                        {{ form.numero_motor.label(class="form-label fw-bold") }}
+
+                        {{ form.numero_motor(
+                            class="form-control",
+                            placeholder="Número del motor"
+                        ) }}
+
+                        {% if form.numero_motor.errors %}
+                            {% for error in form.numero_motor.errors %}
+                                <div class="text-danger small">
+                                    {{ error }}
+                                </div>
+                            {% endfor %}
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="d-flex justify-content-end gap-2 mt-3">
+
+                    <a href="{{ url_for('listar_motocicletas') }}"
+                       class="btn btn-secondary">
+
+                        <i class="fas fa-arrow-left"></i>
+                        Cancelar
+
+                    </a>
+
+
+                    <button type="submit"
+                            class="btn btn-primary">
+
+                        <i class="fas fa-save"></i>
+                        Guardar cambios
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

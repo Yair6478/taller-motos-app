@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="mb-0">Crear Nueva Cita</h2>
+                </div>
+                <div class="card-body">
+
+                    <form method="POST" id="citaForm">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" id="cliente_id" name="cliente_id">
+
+                        <div class="mb-3">
+                            <label for="tipo_documento" class="form-label">Tipo de documento *</label>
+                            <select class="form-select" id="tipo_documento" required>
+                                <option value="">Seleccione tipo de documento</option>
+                                <option value="CC">Cédula de ciudadanía</option>
+                                <option value="CE">Cédula de extranjería</option>
+                                <option value="NIT">NIT</option>
+                                <option value="Pasaporte">Pasaporte</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="numero_documento" class="form-label">Número de documento *</label>
+                            <input type="text" class="form-control" id="numero_documento" required>
+                            <div id="mensaje_cliente" class="mt-2"></div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Cliente encontrado</label>
+                            <input type="text" class="form-control" id="nombre_cliente" readonly>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="motocicleta_id" class="form-label">Motocicleta *</label>
+                            <select class="form-select" id="motocicleta_id" name="motocicleta_id" required disabled>
+                                <option value="">Busque primero al cliente</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="tipo_servicio" class="form-label">Tipo de Servicio *</label>
+                            <select class="form-select" id="tipo_servicio" name="tipo_servicio" required>
+                                <option value="">Seleccione un servicio</option>
+                                {% for servicio in servicios %}
+                                <option value="{{ servicio.id }}">{{ servicio.nombre }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="fecha" class="form-label">Fecha *</label>
+                                <input type="date" class="form-control" id="fecha" name="fecha" required>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label for="hora" class="form-label">Hora *</label>
+                                <input type="time" class="form-control" id="hora" name="hora" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="mensaje" class="form-label">Mensaje o Notas</label>
+                            <textarea class="form-control" id="mensaje" name="mensaje" rows="3"></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">Crear Cita</button>
+                            <a href="{{ url_for('panel_recepcionista') }}" class="btn btn-secondary">Cancelar</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const tipoDocumento = document.getElementById('tipo_documento');
+const numeroDocumento = document.getElementById('numero_documento');
+const clienteId = document.getElementById('cliente_id');
+const nombreCliente = document.getElementById('nombre_cliente');
+const motoSelect = document.getElementById('motocicleta_id');
+const mensajeCliente = document.getElementById('mensaje_cliente');
+
+let temporizador;
+
+function limpiarCliente() {
+    clienteId.value = '';
+    nombreCliente.value = '';
+    motoSelect.innerHTML = '<option value="">Busque primero al cliente</option>';
+    motoSelect.disabled = true;
+}
+
+function buscarCliente() {
+    clearTimeout(temporizador);
+    limpiarCliente();
+    mensajeCliente.textContent = '';
+
+    const tipo = tipoDocumento.value;
+    const numero = numeroDocumento.value.trim();
+
+    if (!tipo || !numero) return;
+
+    temporizador = setTimeout(() => {
+        fetch(`/buscar_cliente_documento?tipo_documento=${encodeURIComponent(tipo)}&numero_documento=${encodeURIComponent(numero)}`)
+            .then(response => {
+                if (!response.ok) throw new Error('Error al consultar el cliente');
+                return response.json();
+            })
+            .then(data => {
+                if (!data.encontrado) {
+                    mensajeCliente.textContent = 'No se encontró un cliente con ese documento.';
+                    mensajeCliente.className = 'text-danger mt-2';
+                    return;
+                }
+
+                clienteId.value = data.cliente.id;
+                nombreCliente.value = data.cliente.nombre;
+                mensajeCliente.textContent = 'Cliente encontrado correctamente.';
+                mensajeCliente.className = 'text-success mt-2';
+
+                motoSelect.innerHTML = '<option value="">Seleccione una motocicleta</option>';
+
+                data.motocicletas.forEach(moto => {
+                    const option = document.createElement('option');
+                    option.value = moto.id;
+                    option.textContent = `${moto.marca} ${moto.modelo || ''} - ${moto.placa || ''}`;
+                    motoSelect.appendChild(option);
+                });
+
+                motoSelect.disabled = data.motocicletas.length === 0;
+
+                if (data.motocicletas.length === 0) {
+                    motoSelect.innerHTML = '<option value="">El cliente no tiene motocicletas registradas</option>';
+                }
+            })
+            .catch(error => {
+                mensajeCliente.textContent = 'No fue posible consultar el cliente.';
+                mensajeCliente.className = 'text-danger mt-2';
+                console.error(error);
+            });
+    }, 400);
+}
+
+tipoDocumento.addEventListener('change', buscarCliente);
+numeroDocumento.addEventListener('input', buscarCliente);
+
+document.getElementById('citaForm').addEventListener('submit', function(event) {
+    if (!clienteId.value) {
+        event.preventDefault();
+        mensajeCliente.textContent = 'Primero debe buscar un cliente registrado.';
+        mensajeCliente.className = 'text-danger mt-2';
+    }
+});
+
+const fechaInput = document.getElementById('fecha');
+fechaInput.min = new Date().toISOString().split('T')[0];
+</script>
+{% endblock %}

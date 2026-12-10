@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+
+{% block title %}{{ servicio.titulo }} - Detalles{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h2 class="mb-0">{{ servicio.titulo }}</h2>
+                </div>
+                <div class="card-body">
+                    <div class="mb-4">
+                        <h4>{{ servicio.descripcion }}</h4>
+                        <ul class="list-group mt-3">
+                            {% for caracteristica in servicio.caracteristicas %}
+                            <li class="list-group-item">
+                                <i class="fas fa-check text-success me-2"></i>
+                                {{ caracteristica }}
+                            </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="row mt-4">
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Precio</h5>
+                                    <p class="card-text h4 text-primary">${{ servicio.precio }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Tiempo Estimado</h5>
+                                    <p class="card-text h4 text-primary">{{ servicio.tiempo_estimado }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="card bg-light">
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">Garantía</h5>
+                                    <p class="card-text h4 text-primary">{{ servicio.garantia }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('agendar_cita_publica') }}" class="btn btn-primary btn-lg">
+                            <i class="fas fa-calendar-plus me-2"></i>Agendar Cita
+                        </a>
+                        <a href="{{ url_for('index') }}#services" class="btn btn-secondary btn-lg ms-2">
+                            <i class="fas fa-arrow-left me-2"></i>Volver
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %} 

@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalles de la Orden de Trabajo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+    <div class="container mt-4">
+        <div class="card shadow">
+            <div class="card-header bg-primary text-white">
+                <h3 class="mb-0">
+                    <i class="fas fa-clipboard-list me-2"></i>
+                    Detalles de la Orden de Trabajo #{{ orden.id }}
+                </h3>
+            </div>
+            <div class="card-body">
+                <!-- Información de la Cita -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Información de la Cita</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Cliente:</strong> {{ orden.reserva_servicio.nombre_cliente }}</p>
+                            <p><strong>Teléfono:</strong> {{ orden.reserva_servicio.telefono }}</p>
+                            <p><strong>Email:</strong> {{ orden.reserva_servicio.email }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Fecha de Cita:</strong> {{ orden.reserva_servicio.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</p>
+                            <p><strong>Servicio:</strong> {{ orden.reserva_servicio.servicio.nombre }}</p>
+                            <p><strong>Estado de la Cita:</strong> 
+                                <span class="badge {% if orden.reserva_servicio.estado == 'Pendiente' %}bg-warning{% elif orden.reserva_servicio.estado == 'En Proceso' %}bg-info{% elif orden.reserva_servicio.estado == 'Completada' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ orden.reserva_servicio.estado }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Información de la Orden -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Detalles de la Orden</h4>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>Técnico Asignado:</strong> {{ orden.tecnico.nombre_usuario }}</p>
+                            <p><strong>Fecha de Inicio:</strong> {{ orden.fecha_inicio.strftime('%d/%m/%Y %H:%M') if orden.fecha_inicio else 'No iniciada' }}</p>
+                            <p><strong>Fecha de Finalización:</strong> {{ orden.fecha_fin.strftime('%d/%m/%Y %H:%M') if orden.fecha_fin else 'En proceso' }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Estado de la Orden:</strong>
+                                <span class="badge {% if orden.estado == 'Pendiente' %}bg-warning{% elif orden.estado == 'En Proceso' %}bg-info{% elif orden.estado == 'Completado' %}bg-success{% else %}bg-danger{% endif %}">
+                                    {{ orden.estado }}
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnóstico -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Diagnóstico</h4>
+                    <div class="p-3 bg-white rounded border">
+                        {{ orden.diagnostico if orden.diagnostico else 'No se ha registrado un diagnóstico.' }}
+                    </div>
+                </div>
+
+                <!-- Repuestos Utilizados -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Repuestos Utilizados</h4>
+                    {% if orden.repuestos_utilizados %}
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Repuesto</th>
+                                    <th>Cantidad</th>
+                                    <th>Precio Unitario</th>
+                                    <th>Subtotal</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for repuesto in orden.repuestos_utilizados %}
+                                <tr>
+                                    <td>{{ repuesto.nombre_repuesto }}</td>
+                                    <td>{{ repuesto.cantidad }}</td>
+                                    <td>${{ "{:,.2f}".format(repuesto.precio_unitario) }}</td>
+                                    <td>${{ "{:,.2f}".format(repuesto.cantidad * repuesto.precio_unitario) }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted">No se han registrado repuestos utilizados.</p>
+                    {% endif %}
+                </div>
+
+                <!-- Servicios Adicionales -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Servicios Adicionales</h4>
+                    
+                    <!-- Formulario para agregar servicio adicional -->
+                    <div class="mb-3">
+                        <form id="formServicioAdicional" class="row g-3 align-items-end">
+                            <div class="col-md-8">
+                                <label for="servicio_id" class="form-label">Seleccionar Servicio</label>
+                                <select class="form-select" id="servicio_id" name="servicio_id" required>
+                                    <option value="">Seleccione un servicio...</option>
+                                    {% for servicio in servicios %}
+                                    <option value="{{ servicio.id }}">{{ servicio.nombre }} - ${{ "{:,.2f}".format(servicio.precio) }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fas fa-plus"></i> Agregar Servicio
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Lista de servicios adicionales -->
+                    <div id="listaServiciosAdicionales">
+                        {% if orden.servicios_adicionales %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Servicio</th>
+                                        <th>Código</th>
+                                        <th>Precio</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for servicio in orden.servicios_adicionales %}
+                                    <tr>
+                                        <td>{{ servicio.nombre }}</td>
+                                        <td>{{ servicio.codigo }}</td>
+                                        <td>${{ "{:,.2f}".format(servicio.precio) }}</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No se han agregado servicios adicionales.</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- JavaScript para manejar la adición de servicios -->
+                <script>
+                document.getElementById('formServicioAdicional').addEventListener('submit', async function(e) {
+                    e.preventDefault();
+                    
+                    const servicio_id = document.getElementById('servicio_id').value;
+                    if (!servicio_id) {
+                        alert('Por favor seleccione un servicio');
+                        return;
+                    }
+                    
+                    try {
+                        const response = await fetch(`/agregar_servicio_adicional/{{ orden.id }}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                                'X-CSRFToken': '{{ csrf_token() }}'
+                            },
+                            body: JSON.stringify({ servicio_id: servicio_id })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (response.ok) {
+                            // Recargar la página para mostrar el servicio agregado
+                            location.reload();
+                        } else {
+                            alert(data.error || 'Error al agregar el servicio');
+                        }
+                    } catch (error) {
+                        console.error('Error:', error);
+                        alert('Error al procesar la solicitud');
+                    }
+                });
+                </script>
+            </div>
+
+            <!-- Botones de Acción -->
+            <div class="card-footer">
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>Volver
+                    </a>
+                    {% if current_user.rol in ['admin', 'recepcionista'] and not orden.factura %}
+                    <a href="{{ url_for('crear_recibo_caja', orden_id=orden.id) }}" class="btn btn-success">
+                        <i class="fas fa-file-invoice-dollar me-2"></i>Generar Recibo de Caja
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html> 
+

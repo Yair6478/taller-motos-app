@@ -1,0 +1,98 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Gestión de Servicios{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Gestión de Servicios</h2>
+        <a href="{{ url_for('crear_servicio') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Servicio
+        </a>
+    </div>
+
+    <!-- Tabla de servicios -->
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th>Precio</th>
+                            <th>Tipo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for servicio in servicios %}
+                        <tr>
+                            <td>{{ servicio.codigo }}</td>
+                            <td>{{ servicio.nombre }}</td>
+                            <td>{{ servicio.descripcion or '-' }}</td>
+                            <td>$ {{ '{:,.0f}'.format(servicio.precio) }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'info' if servicio.es_adicional else 'primary' }}">
+                                    {{ 'Adicional' if servicio.es_adicional else 'Principal' }}
+                                </span>
+                            </td>
+                            <td>
+                                <div class="btn-group" role="group">
+                                    <a href="{{ url_for('editar_servicio', servicio_id=servicio.id) }}" 
+                                       class="btn btn-sm btn-warning">
+                                        <i class="fas fa-edit"></i> Editar
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="6" class="text-center">No hay servicios registrados</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmación para eliminar -->
+<div class="modal fade" id="eliminarServicioModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Confirmar Eliminación</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                ¿Está seguro que desea eliminar este servicio?
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <form id="formEliminarServicio" method="POST" style="display: inline;">
+                    <button type="submit" class="btn btn-danger">Eliminar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const eliminarServicioModal = document.getElementById('eliminarServicioModal');
+    const formEliminarServicio = document.getElementById('formEliminarServicio');
+    
+    eliminarServicioModal.addEventListener('show.bs.modal', function(event) {
+        const button = event.relatedTarget;
+        const servicioId = button.getAttribute('data-servicio-id');
+        formEliminarServicio.action = `/servicios/eliminar/${servicioId}`;
+    });
+});
+</script>
+{% endblock %} 

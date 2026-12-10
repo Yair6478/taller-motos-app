@@ -1,0 +1,87 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kike's Motos - Agendar Cita Mantenimiento Preventivo</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css"
+        integrity="sha512-9usAa10IRO0HhonpyAIVpjrylPvoDwiPUiKdWk5t3PyolY1cOd4DSE0Ga+ri4AuTroPR5aQvXU9xC6qOPnzFeg=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <style>
+        .form-group .error {
+            color: red;
+        }
+
+        .form-group input.error,
+        .form-group select.error,
+        .form-group textarea.error {
+            border-color: red;
+        }
+    </style>
+</head>
+
+<body id="mantenimiento-form">
+    <div class="container" id="mantenimiento-container">
+        <h1>Agendar Cita - Mantenimiento Preventivo</h1>
+        <div class="service-description">
+            <h2>¿Qué incluye nuestro Mantenimiento Preventivo?</h2>
+            <p>Nuestro servicio de Mantenimiento Preventivo está diseñado para asegurar el óptimo
+                funcionamiento y prolongar la vida útil de tu motocicleta. Incluye una revisión exhaustiva
+                de los siguientes puntos:</p>
+            <ul>
+                <li>Revisión y ajuste de niveles de líquidos (aceite de motor, líquido de frenos, refrigerante si
+                    aplica).</li>
+                <li>Inspección y lubricación de la cadena o cardán.</li>
+                <li>Verificación del estado de los neumáticos y presión de aire.</li>
+                <li>Revisión del sistema de frenos (pastillas, discos, nivel de líquido).</li>
+                <li>Inspección del sistema de luces (delantera, trasera, direccionales).</li>
+                <li>Revisión de la batería y sistema de carga.</li>
+                <li>Inspección general de la suspensión.</li>
+                <li>Ajuste de la tensión de los radios (si aplica).</li>
+                <li>Diagnóstico general de componentes.</li>
+            </ul>
+            <p>Realizar un mantenimiento preventivo periódico ayuda a evitar problemas mayores y a
+                garantizar tu seguridad en la carretera.</p>
+        </div>
+        <form id="form-mantenimiento">
+            <div class="form-group">
+                <label for="nombre">Nombre:</label>
+                <input type="text" id="nombre" name="nombre" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="email">Email:</label>
+                <input type="email" id="email" name="email" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="telefono">Teléfono:</label>
+                <input type="tel" id="telefono" name="telefono" required>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="fecha">Fecha:</label>
+                <select id="fecha" name="fecha" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="hora">Hora:</label>
+                <select id="hora" name="hora" required>
+                </select>
+                <span class="error-message"></span>
+            </div>
+            <div class="form-group">
+                <label for="mensaje">Mensaje:</label>
+                <textarea id="mensaje" name="mensaje" rows="4" required></textarea>
+                <span class="error-message"></span>
+            </div>
+            <button type="submit" class="btn btn-primary">Agendar</button>
+        </form>
+    </div>
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+
+</html>

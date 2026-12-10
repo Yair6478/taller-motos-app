@@ -1,0 +1,59 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Ver Cliente - {{ cliente.nombre }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="content-section">
+        <h2 class="section-title">Detalles del Cliente</h2>
+        
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5>Información Personal</h5>
+                    </div>
+                    <div class="card-body">
+                        <p><strong>Nombre:</strong> {{ cliente.nombre }}</p>
+                        <p><strong>Email:</strong> {{ cliente.email or 'No registrado' }}</p>
+                        <p><strong>Teléfono:</strong> {{ cliente.telefono }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="card mb-3">
+                    <div class="card-header">
+                        <h5>Motocicletas</h5>
+                    </div>
+                    <div class="card-body">
+                        {% if cliente.motocicletas %}
+                            <div class="list-group">
+                            {% for moto in cliente.motocicletas %}
+                                <div class="list-group-item">
+                                    <h6 class="mb-1">{{ moto.marca }}</h6>
+                                    <p class="mb-1">Modelo: {{ moto.modelo }}</p>
+                                    <p class="mb-1"><strong>Placa:</strong> {{ moto.placa }}</p>
+                                    <p class="mb-1"><strong>Número de Motor:</strong> {{ moto.numero_motor }}</p>
+                                </div>
+                            {% endfor %}
+                            </div>
+                        {% else %}
+                            <p class="text-muted">No hay motocicletas registradas</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-3">
+            <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}" class="btn btn-primary">
+                <i class="fas fa-edit"></i> Editar Cliente
+            </a>
+            <a href="{{ url_for('admin_panel') }}" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %} 

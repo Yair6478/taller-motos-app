@@ -1,0 +1,427 @@
+﻿{% extends 'base.html' %}
+
+{% block title %}Catálogo de Precios - Repuestos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Barra superior con título y botones de acción -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="mb-0">Catálogo de Precios - Repuestos</h2>
+        <div class="btn-group">
+            <a href="{{ url_for('crear_repuesto') }}" class="btn btn-success">
+                <i class="fas fa-plus"></i> Nuevo Repuesto
+            </a>
+            <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#importarModal">
+                <i class="fas fa-file-import"></i> Importar Lista
+            </button>
+            <a href="#" class="btn btn-info" onclick="window.print()">
+                <i class="fas fa-print"></i> Imprimir Catálogo
+            </a>
+        </div>
+    </div>
+
+    <!-- Barra de búsqueda y filtros -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="input-group">
+                        <input type="text" id="buscarRepuesto" class="form-control" placeholder="Buscar repuesto...">
+                        <button class="btn btn-outline-secondary" type="button">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6 text-end">
+    <div class="btn-group">
+
+        <button type="button"
+                class="btn btn-outline-primary"
+                onclick="filtrarStock('todos')">
+            <i class="fas fa-boxes"></i>
+            Todos
+            <span class="badge bg-primary ms-1">
+                {{ total_repuestos }}
+            </span>
+        </button>
+
+        <button type="button"
+                class="btn btn-outline-warning"
+                onclick="filtrarStock('bajo')">
+            <i class="fas fa-exclamation-triangle"></i>
+            Stock Bajo
+            <span class="badge bg-warning text-dark ms-1">
+                {{ stock_bajo }}
+            </span>
+        </button>
+
+        <button type="button"
+                class="btn btn-outline-danger"
+                onclick="filtrarStock('agotado')">
+            <i class="fas fa-times-circle"></i>
+            Agotados
+            <span class="badge bg-danger ms-1">
+                {{ agotados }}
+            </span>
+        </button>
+
+    </div>
+</div>
+            </div>
+        </div>
+    </div>
+
+    {% for categoria, repuestos in categorias.items() %}
+    <div class="card mb-4">
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">{{ categoria }}</h4>
+            <span class="badge bg-light text-primary">{{ repuestos|length }} items</span>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Nombre</th>
+                            <th>Descripción</th>
+                            <th class="text-end">Precio</th>
+                            <th class="text-center">Stock</th>
+                            <th class="text-center">Stock Mínimo</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for repuesto in repuestos %}
+                        <tr>
+                            <td><code>{{ repuesto.codigo }}</code></td>
+                            <td>{{ repuesto.nombre }}</td>
+                            <td>{{ repuesto.descripcion }}</td>
+                            <td class="text-end">
+                                <strong>${{ "{:,.2f}".format(repuesto.precio) }}</strong>
+                            </td>
+                            <td class="text-center">
+                               {% if repuesto.stock == 0 %}
+    <span class="badge bg-dark">
+        {{ repuesto.stock }}
+    </span>
+
+{% elif repuesto.stock <= repuesto.stock_minimo %}
+    <span class="badge bg-danger">
+        {{ repuesto.stock }}
+    </span>
+
+{% elif repuesto.stock <= (repuesto.stock_minimo + 5) %}
+    <span class="badge bg-warning text-dark">
+        {{ repuesto.stock }}
+    </span>
+
+{% else %}
+    <span class="badge bg-success">
+        {{ repuesto.stock }}
+    </span>
+{% endif %}
+                            </td>
+                            <td class="text-center">{{ repuesto.stock_minimo }}</td>
+                            <td class="text-center">
+                                <div class="btn-group">
+                                    <a href="{{ url_for('editar_repuesto', repuesto_id=repuesto.id) }}" 
+                                       class="btn btn-sm btn-warning" title="Editar">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <button type="button" class="btn btn-sm btn-info" 
+                                            onclick="ajustarStock({{ repuesto.id }})" title="Ajustar Stock">
+                                        <i class="fas fa-boxes"></i>
+                                    </button>
+                                    <form method="POST" action="{{ url_for('eliminar_repuesto_catalogo', repuesto_id=repuesto.id) }}"
+                                          class="d-inline" onsubmit="return confirm('¿Está seguro de eliminar este repuesto?');">
+                                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Eliminar">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Modal para Importar Lista -->
+<div class="modal fade" id="importarModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Importar Lista de Repuestos</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form action="{{ url_for('importar_repuestos') }}" method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-3">
+                        <label for="archivo" class="form-label">Seleccione archivo Excel o CSV</label>
+                        <input type="file" class="form-control" id="archivo" name="archivo" 
+                               accept=".xlsx,.xls,.csv" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary">Importar</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Ajustar Stock -->
+<div class="modal fade" id="ajustarStockModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Ajustar Stock</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="formAjustarStock" onsubmit="return handleAjusteStock(event)">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <input type="hidden" id="repuestoId" name="repuesto_id">
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Repuesto</label>
+                        <p id="nombreRepuesto" class="form-control-plaintext"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Stock Actual</label>
+                        <p id="stockActual" class="form-control-plaintext"></p>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="tipoMovimiento" class="form-label">Tipo de Movimiento</label>
+                        <select class="form-select" id="tipoMovimiento" name="tipo_movimiento" required>
+                            <option value="">Seleccione...</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="salida">Salida</option>
+                        </select>
+                        <div class="invalid-feedback">
+                            Por favor seleccione el tipo de movimiento
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="cantidad" name="cantidad" 
+                               required min="1" step="1">
+                        <div class="invalid-feedback">
+                            La cantidad debe ser mayor a 0
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="motivo" class="form-label">Motivo del Ajuste</label>
+                        <textarea class="form-control" id="motivo" name="motivo" 
+                                  required rows="3"></textarea>
+                        <div class="invalid-feedback">
+                            Por favor ingrese el motivo del ajuste
+                        </div>
+                    </div>
+
+                    <div class="alert alert-danger" id="errorAjuste" style="display: none;">
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary">
+                            Guardar Ajuste
+                        </button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.card {
+    border: none;
+    box-shadow: 0 0.125rem 0.25rem rgba(0, 0, 0, 0.075);
+}
+.card-header {
+    background: linear-gradient(45deg, #4e73df 0%, #224abe 100%);
+}
+.table th {
+    background-color: #f8f9fa;
+}
+.badge {
+    padding: 0.5em 0.8em;
+}
+@media print {
+    .btn-group, .card-header .badge {
+        display: none !important;
+    }
+    .card {
+        border: 1px solid #dee2e6 !important;
+        box-shadow: none !important;
+    }
+    .card-header {
+        background: #f8f9fa !important;
+        color: #000 !important;
+    }
+}
+</style>
+
+<script>
+function ajustarStock(repuestoId) {
+    // Obtener la fila del repuesto
+    const row = document.querySelector(`tr[data-repuesto-id="${repuestoId}"]`);
+    const nombre = row.querySelector('td:nth-child(2)').textContent;
+    const stock = row.querySelector('.badge').textContent;
+    
+    // Actualizar el modal con la información del repuesto
+    document.getElementById('repuestoId').value = repuestoId;
+    document.getElementById('nombreRepuesto').textContent = nombre;
+    document.getElementById('stockActual').textContent = stock;
+    
+    // Limpiar el formulario
+    document.getElementById('formAjustarStock').reset();
+    document.getElementById('errorAjuste').style.display = 'none';
+    
+    // Mostrar el modal
+    const modal = new bootstrap.Modal(document.getElementById('ajustarStockModal'));
+    modal.show();
+}
+
+async function handleAjusteStock(event) {
+    event.preventDefault();
+    
+    const form = event.target;
+    const errorDiv = document.getElementById('errorAjuste');
+    const submitBtn = form.querySelector('button[type="submit"]');
+    
+    try {
+        // Deshabilitar el botón mientras se procesa
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Procesando...';
+        
+        // Obtener los datos del formulario
+        const formData = new FormData(form);
+        const repuestoId = document.getElementById('repuestoId').value;
+        
+        // Realizar la petición
+        const response = await fetch(`/ajustar_stock/${repuestoId}`, {
+            method: 'POST',
+            body: formData
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+            // Actualizar el stock en la tabla
+            const row = document.querySelector(`tr[data-repuesto-id="${repuestoId}"]`);
+            const badgeElement = row.querySelector('.badge');
+            badgeElement.textContent = data.nuevo_stock;
+            
+            // Actualizar la clase del badge según el stock
+            const stockMinimo = parseInt(row.querySelector('td:nth-child(6)').textContent);
+            badgeElement.className = `badge bg-${data.nuevo_stock <= stockMinimo ? 'danger' : 'success'}`;
+            
+            // Cerrar el modal
+            bootstrap.Modal.getInstance(document.getElementById('ajustarStockModal')).hide();
+            
+            // Mostrar mensaje de éxito
+            Swal.fire({
+                icon: 'success',
+                title: 'Stock Actualizado',
+                text: data.message,
+                showConfirmButton: false,
+                timer: 1500
+            });
+            
+            // Si hay alerta de stock bajo, mostrarla
+            if (data.alerta) {
+                setTimeout(() => {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Stock Bajo',
+                        text: data.alerta
+                    });
+                }, 1600);
+            }
+        } else {
+            // Mostrar error en el formulario
+            errorDiv.textContent = data.message;
+            errorDiv.style.display = 'block';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        errorDiv.textContent = 'Error al procesar la solicitud. Por favor, intente nuevamente.';
+        errorDiv.style.display = 'block';
+    } finally {
+        // Restaurar el botón
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Guardar Ajuste';
+    }
+    
+    return false;
+}
+
+// Agregar atributo data-repuesto-id a las filas de la tabla
+document.addEventListener('DOMContentLoaded', function () {
+    const rows = document.querySelectorAll("tbody tr");
+
+    rows.forEach(row => {
+        const boton = row.querySelector("button[onclick*='ajustarStock']");
+
+        if (!boton) {
+            return;
+        }
+
+        const onclick = boton.getAttribute("onclick");
+
+        const match = onclick.match(/\d+/);
+
+        if (match) {
+            row.setAttribute("data-repuesto-id", match[0]);
+        }
+    });
+});
+
+function filtrarStock(tipo) {
+    alert("Botón funcionando: " + tipo);
+
+    const rows = document.querySelectorAll('tbody tr');
+
+    rows.forEach(row => {
+        const stock = parseInt(row.cells[4].textContent.trim());
+        const stockMin = parseInt(row.cells[5].textContent.trim());
+
+        let mostrar = false;
+
+        if (tipo === 'todos') {
+            mostrar = true;
+        } else if (tipo === 'bajo') {
+            mostrar = stock > 0 && stock <= stockMin;
+        } else if (tipo === 'agotado') {
+            mostrar = stock === 0;
+        }
+
+        row.style.display = mostrar ? '' : 'none';
+    });
+}
+
+document.getElementById('buscarRepuesto').addEventListener('input', function(e) {
+    const busqueda = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+        const texto = row.textContent.toLowerCase();
+        row.style.display = texto.includes(busqueda) ? '' : 'none';
+    });
+});
+
+</script>
+{% endblock %} 

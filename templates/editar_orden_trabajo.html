@@ -1,0 +1,458 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Editar Orden de Trabajo - Taller de Motos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow border-0 mb-4">
+
+    <div class="card-header bg-primary text-white">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+
+            <div>
+
+                <h3 class="mb-1">
+                    <i class="fas fa-tools me-2"></i>
+                    Orden de Trabajo #{{ orden.id }}
+                </h3>
+
+                <small>
+                    Cliente:
+                    <strong>{{ orden.reserva_servicio.nombre_cliente }}</strong>
+                </small>
+
+                <br>
+
+<small>
+    Moto:
+    <strong>
+        {{ orden.reserva_servicio.motocicleta.marca }}
+        {{ orden.reserva_servicio.motocicleta.modelo }}
+    </strong>
+</small>
+
+<br>
+
+<small>
+    Placa:
+    <strong>
+        {{ orden.reserva_servicio.motocicleta.placa }}
+    </strong>
+</small>
+
+
+            </div>
+
+            <div class="text-end">
+
+                <span class="badge bg-light text-dark fs-6">
+                    {{ orden.estado }}
+                </span>
+
+                <br>
+
+                <small>
+                    Técnico:
+                    <strong>{{ orden.tecnico.nombre_usuario }}</strong>
+                </small>
+
+            </div>
+
+        </div>
+
+    </div>
+        <div class="card-body">
+            <!-- Información de la Cita -->
+            <div class="mb-4">
+                <h4 class="border-bottom pb-2">Información de la Cita</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Cliente:</strong> {{ orden.reserva_servicio.nombre_cliente }}</p>
+                        <p><strong>Teléfono:</strong> {{ orden.reserva_servicio.telefono }}</p>
+                        <p><strong>Email:</strong> {{ orden.reserva_servicio.email }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Fecha de Cita:</strong> {{ orden.reserva_servicio.fecha_hora.strftime('%d/%m/%Y %H:%M') }}</p>
+                        <p><strong>Servicio Principal:</strong> {{ orden.reserva_servicio.tipo_servicio_rel.nombre }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="error-message" class="alert alert-danger" style="display: none;"></div>
+            <div id="success-message" class="alert alert-success" style="display: none;"></div>
+
+            <!-- Formulario de Edición (Abierto correctamente) -->
+<form id="editarOrdenForm" method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <!-- Mecánico Asignado -->
+                <div class="mb-3">
+                    <label for="mecanico_id" class="form-label">Técnico Asignado</label>
+                    <select class="form-select" id="mecanico_id" name="mecanico_id" required>
+                        {% for tecnico in tecnicos %}
+                        <option value="{{ mecanico.id }}" {% if mecanico.id == orden.mecanico_id %}selected{% endif %}>
+                            {{ tecnico.nombre_usuario }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Estado -->
+                <div class="mb-3">
+                    <label for="estado" class="form-label">Estado</label>
+                    <select class="form-select" id="estado" name="estado" required>
+                        <option value="Pendiente" {% if orden.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                        <option value="En Proceso" {% if orden.estado == 'En Proceso' %}selected{% endif %}>En Proceso</option>
+                        <option value="Completado" {% if orden.estado == 'Completado' %}selected{% endif %}>Completado</option>
+                    </select>
+                </div>
+
+                <!-- Diagnóstico -->
+                <div class="mb-3">
+                    <label for="diagnostico" class="form-label">Diagnóstico</label>
+                    <textarea class="form-control" id="diagnostico" name="diagnostico" rows="4">{{ orden.diagnostico }}</textarea>
+                </div>
+
+                <!-- Servicios Adicionales -->
+                <div class="mb-4">
+                    <h4 class="border-bottom pb-2">Servicios Adicionales</h4>
+                    <div class="mb-3">
+                        <select class="form-select" id="servicio_adicional">
+                            <option value="">Seleccionar servicio adicional...</option>
+                            {% for servicio in servicios %}
+                            <option value="{{ servicio.id }}">{{ servicio.nombre }} - ${{ "{:,.2f}".format(servicio.precio) }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="button" class="btn btn-secondary mt-2" onclick="agregarServicioAdicional()">
+                            <i class="fas fa-plus"></i> Agregar Servicio
+                        </button>
+                    </div>
+
+                    <div id="serviciosAdicionalesLista">
+                        {% if orden.servicios_adicionales %}
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Servicio</th>
+                                        <th>Precio</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for servicio in orden.servicios_adicionales %}
+                                    <tr>
+                                        <td>{{ servicio.nombre }}</td>
+                                        <td>${{ "{:,.2f}".format(servicio.precio) }}</td>
+                                        <td>
+                                            <button type="button" class="btn btn-danger btn-sm" onclick="eliminarServicio({{ servicio.id }})">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <p class="text-muted">No hay servicios adicionales agregados</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Botones de Acción dentro del Formulario para que funcione el submit -->
+                <div class="d-flex justify-content-between mb-4">
+                    <button type="button" class="btn btn-secondary" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </button>
+                    <div>
+                        <a href="{{ url_for('solicitar_repuesto', orden_id=orden.id) }}" class="btn btn-warning">
+                            <i class="fas fa-box"></i> Solicitar Repuesto
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Guardar Cambios
+                        </button>
+                    </div>
+                </div>
+
+            </form> <!-- Cierre correcto del formulario principal -->
+
+            <!-- Botón independiente para finalizar la orden -->
+{% if orden.estado == 'En Proceso' %}
+<div class="d-flex justify-content-end mb-4">
+    <form method="POST"
+          action="{{ url_for('actualizar_estado_orden', orden_id=orden.id) }}">
+
+        <input type="hidden"
+               name="csrf_token"
+               value="{{ csrf_token() }}">
+
+        <input type="hidden"
+               name="estado"
+               value="Completado">
+
+        <button type="submit" class="btn btn-success">
+            <i class="fas fa-check"></i> Finalizar Orden
+        </button>
+
+    </form>
+</div>
+{% endif %}
+
+            <hr>
+
+            <!-- Sección Independiente: Repuestos Solicitados (Tiene sus propios formularios) -->
+            <div class="mb-4">
+                <h4 class="border-bottom pb-2">Repuestos Solicitados</h4>
+
+                {% if orden.repuestos %}
+                <div class="table-responsive">
+                    <table class="table table-striped">
+                        <thead>
+                            <tr>
+                                <th>Repuesto</th>
+                                <th>Cantidad</th>
+                                <th>Estado</th>
+                                <th>Fecha</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for solicitud in orden.repuestos %}
+                            <tr>
+                                <td>{{ solicitud.repuesto.nombre }}</td>
+                                <td>{{ solicitud.cantidad }}</td>
+                                <td>{{ solicitud.estado }}</td>
+                                <td>{{ solicitud.fecha_solicitud.strftime('%d/%m/%Y %H:%M') }}</td>
+                                <td>
+                                    <td>
+
+    {% if solicitud.estado == 'Solicitado' %}
+
+        {% if current_user.rol.lower() in ['admin', 'recepcionista'] %}
+
+            <!-- APROBAR -->
+            <form method="POST"
+                  action="{{ url_for('aprobar_repuesto', solicitud_id=solicitud.id) }}"
+                  style="display:inline;">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="btn btn-success btn-sm"
+                        onclick="return confirm('¿Aprobar este repuesto?')">
+
+                    <i class="fas fa-check"></i>
+                    Aprobar
+
+                </button>
+            </form>
+
+
+            <!-- RECHAZAR -->
+            <form method="POST"
+                  action="{{ url_for('rechazar_repuesto', solicitud_id=solicitud.id) }}"
+                  style="display:inline;">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('¿Rechazar este repuesto?')">
+
+                    <i class="fas fa-times"></i>
+                    Rechazar
+
+                </button>
+            </form>
+
+        {% else %}
+
+            <!-- MECÃNICO -->
+            <form method="POST"
+                  action="{{ url_for('eliminar_solicitud_repuesto', solicitud_id=solicitud.id) }}"
+                  style="display:inline;">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <button type="submit"
+                        class="btn btn-danger btn-sm"
+                        onclick="return confirm('¿Eliminar esta solicitud?')">
+
+                    <i class="fas fa-trash"></i>
+
+                </button>
+            </form>
+
+        {% endif %}
+
+    {% elif solicitud.estado == 'Aprobado' %}
+
+        <span class="badge bg-success">
+            <i class="fas fa-check"></i> Aprobado
+        </span>
+
+    {% elif solicitud.estado == 'Rechazado' %}
+
+        <span class="badge bg-danger">
+            <i class="fas fa-times"></i> Rechazado
+        </span>
+
+    {% else %}
+
+        -
+
+    {% endif %}
+
+</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                    <p class="text-muted">No hay repuestos solicitados.</p>
+                {% endif %}
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById('editarOrdenForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+    
+    const formData = {
+        mecanico_id: document.getElementById('mecanico_id').value,
+        estado: document.getElementById('estado').value,
+        diagnostico: document.getElementById('diagnostico').value
+    };
+    
+    try {
+        const response = await fetch('/editar_orden_trabajo/{{ orden.id }}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('success-message').textContent = data.message;
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+            
+            // Esperar 2 segundos antes de recargar
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+        } else {
+            document.getElementById('error-message').textContent = data.error || 'Error al guardar cambios';
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('error-message').textContent = 'Error al procesar la solicitud';
+        document.getElementById('error-message').style.display = 'block';
+        document.getElementById('success-message').style.display = 'none';
+    }
+});
+
+async function agregarServicioAdicional() {
+    const select = document.getElementById('servicio_adicional');
+    const servicioId = select.value;
+    
+    if (!servicioId) {
+        alert('Por favor seleccione un servicio');
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/agregar_servicio_adicional/{{ orden.id }}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': '{{ csrf_token() }}'
+            },
+            body: JSON.stringify({ servicio_id: servicioId })
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            document.getElementById('success-message').textContent = 'Servicio agregado correctamente';
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+            
+            // CORREGIDO: Recarga la página actual para que el usuario vea la tabla actualizada sin salirse
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            document.getElementById('error-message').textContent = data.error || 'Error al agregar el servicio';
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('error-message').textContent = 'Error al procesar la solicitud';
+        document.getElementById('error-message').style.display = 'block';
+        document.getElementById('success-message').style.display = 'none';
+    }
+}
+
+async function eliminarServicio(servicioId) {
+    if (!confirm('¿Está seguro de que desea eliminar este servicio?')) {
+        return;
+    }
+    
+    try {
+        const response = await fetch(`/eliminar_servicio_adicional/{{ orden.id }}/${servicioId}`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token() }}'
+            }
+        });
+        
+        if (response.ok) {
+            document.getElementById('success-message').textContent = 'Servicio eliminado correctamente';
+            document.getElementById('success-message').style.display = 'block';
+            document.getElementById('error-message').style.display = 'none';
+            
+            // CORREGIDO: Recarga la página actual para reflejar la eliminación inmediatamente
+            setTimeout(() => {
+                window.location.reload();
+            }, 1000);
+        } else {
+            const data = await response.json();
+            document.getElementById('error-message').textContent = data.error || 'Error al eliminar el servicio';
+            document.getElementById('error-message').style.display = 'block';
+            document.getElementById('success-message').style.display = 'none';
+        }
+    } catch (error) {
+        console.error('Error:', error);
+        document.getElementById('error-message').textContent = 'Error al procesar la solicitud';
+        document.getElementById('error-message').style.display = 'block';
+        document.getElementById('success-message').style.display = 'none';
+    }
+}
+</script>
+{% endblock %}
+
+
+
+

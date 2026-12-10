@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+
+{% block title %}Recordatorios WhatsApp - Familia Motera{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <h2 class="section-title">Recordatorios de Mantenimiento por WhatsApp</h2>
+
+    {% if not pendientes %}
+        <div class="alert alert-info">
+            No hay órdenes con próximo cambio de aceite o reparación sugerida registradas por ahora.
+        </div>
+    {% else %}
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead>
+                    <tr>
+                        <th>Orden</th>
+                        <th>Cliente</th>
+                        <th>Moto</th>
+                        <th>Detalle Programado</th>
+                        <th>WhatsApp Cliente</th>
+                        <th>WhatsApp Admin</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in pendientes %}
+                        {% set o = item.orden %}
+                        {% set wa = item.wa %}
+                        {% set moto = o.motocicleta if o.motocicleta is defined else None %}
+                        {% set cli = moto.cliente if moto and moto.cliente is defined else None %}
+                        <tr>
+                            <td>#{{ o.id }}</td>
+                            <td>{{ cli.nombre if cli and cli.nombre else "Cliente" }}</td>
+                            <td>{{ moto.placa if moto and moto.placa else "N/A" }}</td>
+                            <td>
+                                {% if o.proximo_cambio_aceite_fecha %}
+                                    <div>Fecha aceite: {{ o.proximo_cambio_aceite_fecha.strftime("%d/%m/%Y") }}</div>
+                                {% endif %}
+                                {% if o.proximo_cambio_aceite_km %}
+                                    <div>KM aceite: {{ o.proximo_cambio_aceite_km }} km</div>
+                                {% endif %}
+                                {% if o.proxima_reparacion_sugerida %}
+                                    <div>Revisión/Reparación: {{ o.proxima_reparacion_sugerida }}</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if wa.url_cliente and wa.url_cliente != "#" %}
+                                    <a href="{{ wa.url_cliente }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+                                        Enviar a Cliente
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Sin teléfono</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if wa.url_admin and wa.url_admin != "#" and "573000000000" not in wa.url_admin %}
+                                    <a href="{{ wa.url_admin }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-success">
+                                        Enviar a Admin
+                                    </a>
+                                {% else %}
+                                    <span class="text-muted">Número admin pendiente</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

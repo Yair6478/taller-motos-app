@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Recibo de Caja - Taller de Motos{% endblock %}
+
+{% block content %}
+<div class="content-section">
+    <h2 class="section-title">Editar Recibo de Caja #{{ factura.numero_factura }}</h2>
+    
+    <div class="card">
+        <div class="card-header bg-primary text-white">
+            <h5 class="card-title mb-0"><i class="fas fa-edit"></i> Modificar Recibo de Caja</h5>
+        </div>
+        <div class="card-body">
+            <form method="POST" action="{{ url_for('editar_recibo_caja', factura_id=factura.id) }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                
+                <!-- Información de la Orden -->
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <h6>Información de la Orden</h6>
+                        <p><strong>Cliente:</strong> {{ factura.orden_trabajo.reserva_servicio.nombre_cliente }}</p>
+                        <p><strong>Servicio:</strong> {{ factura.orden_trabajo.reserva_servicio.tipo_servicio_rel.nombre }}</p>
+                        <p><strong>Técnico:</strong> {{ factura.orden_trabajo.tecnico.nombre_usuario }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <h6>Detalles de Recibos de caja</h6>
+                        <p><strong>Número de Recibo de Caja:</strong> {{ factura.numero_factura }}</p>
+                        <p><strong>Fecha:</strong> {{ factura.fecha_emision.strftime('%Y-%m-%d') }}</p>
+                    </div>
+                </div>
+                
+                <!-- Detalles del Servicio -->
+                <div class="mb-3">
+                    <label class="form-label">Subtotal</label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" class="form-control" name="subtotal" 
+                               value="{{ factura.subtotal }}" 
+                               step="0.01" required>
+                    </div>
+                </div>
+
+                <!-- Método de Pago -->
+                <div class="mb-3">
+                    <label class="form-label">Método de Pago</label>
+                    <select class="form-select" name="metodo_pago" required>
+                        <option value="">Seleccione método de pago...</option>
+                        <option value="Efectivo" {% if factura.metodo_pago == 'Efectivo' %}selected{% endif %}>Efectivo</option>
+                        <option value="Tarjeta de Crédito" {% if factura.metodo_pago == 'Tarjeta de Crédito' %}selected{% endif %}>Tarjeta de Crédito</option>
+                        <option value="Tarjeta de Débito" {% if factura.metodo_pago == 'Tarjeta de Débito' %}selected{% endif %}>Tarjeta de Débito</option>
+                        <option value="Transferencia" {% if factura.metodo_pago == 'Transferencia' %}selected{% endif %}>Transferencia Bancaria</option>
+                    </select>
+                </div>
+
+                <!-- Notas -->
+                <div class="mb-3">
+                    <label class="form-label">Notas Adicionales</label>
+                    <textarea class="form-control" name="notas" rows="3" 
+                              placeholder="Ingrese notas adicionales si es necesario...">{{ factura.notas }}</textarea>
+                </div>
+
+                <!-- Botones -->
+                <div class="d-flex justify-content-between">
+                    <a href="{{ url_for('ver_recibo_caja', factura_id=factura.id) }}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Volver
+                    </a>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> Guardar Cambios
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+        {% for category, message in messages %}
+            <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Calcular IVA y total automáticamente
+    const subtotalInput = document.querySelector('input[name="subtotal"]');
+    
+    subtotalInput.addEventListener('input', function() {
+        const subtotal = parseFloat(this.value) || 0;
+        const iva = subtotal * 0.19;
+        const total = subtotal + iva;
+        
+        // Mostrar los cálculos si decides agregar elementos para mostrarlos
+        console.log(`IVA: ${iva.toFixed(2)}, Total: ${total.toFixed(2)}`);
+    });
+});
+</script>
+{% endblock %} 
+

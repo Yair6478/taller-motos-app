@@ -1,0 +1,119 @@
+﻿{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+
+        <h2>
+            <i class="fas fa-calendar-alt"></i>
+            Citas Pendientes
+        </h2>
+
+        <a href="{{ url_for('admin_panel') }}"
+           class="btn btn-secondary">
+
+            <i class="fas fa-arrow-left"></i>
+            Volver
+
+        </a>
+
+    </div>
+
+    <div class="card shadow">
+
+        <div class="card-header bg-info text-white">
+
+            <h5 class="mb-0">
+                Citas pendientes de atención
+            </h5>
+
+        </div>
+
+        <div class="card-body">
+
+            {% if citas %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+
+                        <tr>
+                            <th>Cliente</th>
+                            <th>Teléfono</th>
+                            <th>Fecha</th>
+                            <th>Hora</th>
+                            <th>Servicio</th>
+                            <th>Estado</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for cita in citas %}
+
+                        <tr>
+
+                            <td>
+                                {{ cita.nombre_cliente }}
+                            </td>
+
+                            <td>
+                                {{ cita.telefono or 'No registrado' }}
+                            </td>
+
+                            <td>
+                                {{ cita.fecha_hora.strftime('%Y-%m-%d') }}
+                            </td>
+
+                            <td>
+                                {{ cita.fecha_hora.strftime('%H:%M') }}
+                            </td>
+
+                            <td>
+                                {% if cita.tipo_servicio_rel %}
+                                    {{ cita.tipo_servicio_rel.nombre }}
+                                {% else %}
+                                    No especificado
+                                {% endif %}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-warning text-dark">
+                                    {{ cita.estado }}
+                                </span>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <div class="alert alert-success mb-0">
+
+                <i class="fas fa-check-circle"></i>
+
+                No hay citas pendientes.
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,86 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Mis Órdenes de Trabajo{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold">Mis Órdenes de Trabajo</h2>
+
+        <a href="{{ url_for('panel_mecanico') }}"
+           class="btn btn-secondary">
+            Volver al panel
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <h5 class="mb-3">
+                Estado: {{ estado }}
+            </h5>
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Motocicleta</th>
+                            <th>Diagnóstico</th>
+                            <th>Fecha de entrada</th>
+                            <th>Acción</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for orden in ordenes %}
+
+                        <tr>
+                            <td>#{{ orden.id }}</td>
+
+                            <td>
+                                {{ orden.reserva_servicio.motocicleta.placa }}
+                                <br>
+                                {{ orden.reserva_servicio.motocicleta.marca }}
+                                {{ orden.reserva_servicio.motocicleta.modelo }}
+                            </td>
+
+                            <td>{{ orden.diagnostico or 'Pendiente de diagnóstico' }}</td>
+
+                            <td>
+                                {{ orden.fecha_inicio.strftime('%d/%m/%Y') if orden.fecha_inicio else '' }}
+                            </td>
+
+                            <td>
+                                <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}"
+                                   class="btn btn-primary btn-sm">
+                                    Ver orden
+                                </a>
+                            </td>
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">
+                                No tienes órdenes en este estado.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}

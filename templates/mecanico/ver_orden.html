@@ -1,0 +1,559 @@
+{% extends 'base.html' %}
+
+{% block title %}Orden de Trabajo #{{ orden.id }}
+<div class="card mb-3">
+    <div class="card-header">
+        <strong>Resumen Financiero de la Orden</strong>
+    </div>
+    <div class="card-body">
+        {% set costo_est = (orden.costo_estimado or 0) %}
+        {% set abono_cli = (orden.abono or 0) %}
+        {% set saldo_pend = (costo_est - abono_cli) if (costo_est - abono_cli) > 0 else 0 %}
+        <p class="mb-1"><strong>Costo aproximado:</strong> ${{ "%.2f"|format(costo_est|float) }}</p>
+        <p class="mb-1"><strong>Abono registrado:</strong> ${{ "%.2f"|format(abono_cli|float) }}</p>
+        <p class="mb-0"><strong>Saldo pendiente estimado:</strong> ${{ "%.2f"|format(saldo_pend|float) }}</p>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="row mb-4">
+
+        <div class="col">
+
+            <h2>Orden de Trabajo #{{ orden.id }}</h2>
+
+
+            <!-- =============================== -->
+            <!-- INFORMACIÓN DE LA ORDEN -->
+            <!-- =============================== -->
+
+            <div class="card mb-4">
+
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        Información de la Orden
+                    </h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-4">
+
+                            <p>
+                                <strong>Estado:</strong>
+
+                                <span class="badge
+                                    {% if orden.estado == 'Completado' %}
+                                        bg-success
+                                    {% elif orden.estado == 'Finalizada' %}
+                                        bg-success
+                                    {% elif orden.estado == 'En Proceso' %}
+                                        bg-warning
+                                    {% elif orden.estado == 'Pendiente' %}
+                                        bg-primary
+                                    {% else %}
+                                        bg-secondary
+                                    {% endif %}
+                                ">
+
+                                    {{ orden.estado }}
+
+                                </span>
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <p>
+                                <strong>Fecha Inicio:</strong>
+
+                                {{ orden.fecha_inicio.strftime('%Y-%m-%d') }}
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <p>
+
+                                <strong>Fecha Fin:</strong>
+
+                                {% if orden.fecha_fin %}
+
+                                    {{ orden.fecha_fin.strftime('%Y-%m-%d') }}
+
+                                {% else %}
+
+                                    En proceso
+
+                                {% endif %}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+
+        <!-- SELECTOR ESTADO MECANICO -->
+{% if orden.estado not in ['Finalizada', 'Finalizado sin servicios', 'Completado'] %}
+<div class="row mt-3 mb-3">
+    <div class="col-md-8">
+        <form method="POST"
+              action="{{ url_for('actualizar_estado_orden', orden_id=orden.id) }}">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            <label class="form-label">
+                <strong>Cambiar estado de la orden:</strong>
+            </label>
+
+            <div class="input-group">
+                <select name="estado" class="form-select" required>
+                    <option value="Pendiente" {% if orden.estado == 'Pendiente' %}selected{% endif %}>Pendiente</option>
+                    <option value="En Proceso" {% if orden.estado == 'En Proceso' %}selected{% endif %}>En Proceso</option>
+                    <option value="Finalizada">Finalizada</option>
+                    <option value="Finalizado sin servicios">Finalizado sin servicios</option>
+                    <option value="Completado">Completado</option>
+                </select>
+
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    Actualizar estado
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+            <div class="row mt-3">
+
+                        <div class="col-12">
+
+                            <p>
+                                <strong>Diagnóstico:</strong>
+                            </p>
+
+                            <p class="border p-2 rounded">
+
+                                {{ orden.diagnostico or 'Sin diagnóstico registrado' }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================== -->
+            <!-- INFORMACIÓN DE LA MOTOCICLETA -->
+            <!-- =============================== -->
+
+            <div class="card mb-4">
+
+                <div class="card-header">
+
+                    <h5 class="card-title mb-0">
+                        Información de la Motocicleta
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <div class="row">
+
+                        <div class="col-md-3">
+
+                            <p>
+                                <strong>Placa:</strong>
+
+                                {{ orden.reserva_servicio.motocicleta.placa }}
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <p>
+                                <strong>Marca:</strong>
+
+                                {{ orden.reserva_servicio.motocicleta.marca }}
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <p>
+                                <strong>Modelo:</strong>
+
+                                {{ orden.reserva_servicio.motocicleta.modelo }}
+
+                            </p>
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <p>
+                                <strong>Cliente:</strong>
+
+                                {{ orden.reserva_servicio.cliente.nombre }}
+
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================== -->
+            <!-- SERVICIOS -->
+            <!-- =============================== -->
+
+            <div class="card mb-4">
+
+                <div class="card-header">
+
+                    <h5 class="card-title mb-0">
+                        Servicios
+                    </h5>
+
+                </div>
+
+
+                <div class="card-body">
+
+                    <h6>
+                        Servicio Principal
+                    </h6>
+
+                    <p class="badge bg-primary">
+
+                        {{ orden.reserva_servicio.tipo_servicio }}
+
+                    </p>
+
+
+                    <h6 class="mt-3">
+                        Servicios Adicionales
+                    </h6>
+
+
+                    {% for servicio in orden.servicios_adicionales %}
+
+                        <span class="badge bg-info">
+
+                            {{ servicio.nombre }}
+
+                        </span>
+
+                    {% else %}
+
+                        <p class="text-muted">
+
+                            No hay servicios adicionales registrados
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+
+<!-- =============================== -->
+<!-- REPUESTOS -->
+<!-- =============================== -->
+
+<div class="card mb-4">
+
+    <div class="card-header d-flex justify-content-between align-items-center">
+
+    <h5 class="card-title mb-0">
+        Repuestos
+    </h5>
+
+    <div class="d-flex gap-2">
+
+        <!-- Solicitar Repuesto -->
+        <a href="{{ url_for('solicitar_repuesto', orden_id=orden.id) }}"
+           class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i>
+            Solicitar Repuesto
+        </a>
+
+        <!-- Finalizar Orden -->
+        <form method="POST"
+              action="{{ url_for('actualizar_estado_orden', orden_id=orden.id) }}"
+              class="m-0">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+            <input type="hidden"
+                   name="estado"
+                   value="Completado">
+
+            <button type="submit"
+                    class="btn btn-success btn-sm"
+                    onclick="return confirm('¿Está seguro de finalizar esta orden?');">
+
+                <i class="fas fa-check-circle"></i>
+                Finalizar Orden
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+            <!-- Solicitar Repuesto -->
+            <a href="{{ url_for('solicitar_repuesto', orden_id=orden.id) }}"
+               class="btn btn-primary btn-sm">
+
+                <i class="fas fa-plus"></i>
+                Solicitar Repuesto
+
+            </a>
+
+
+            <!-- Finalizar Orden -->
+            <form method="POST"
+                  action="{{ url_for('actualizar_estado_orden', orden_id=orden.id) }}"
+                  style="display:inline-block;">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <input type="hidden"
+                       name="estado"
+                       value="Completado">
+
+                <button type="submit"
+                        class="btn btn-success btn-sm"
+                        onclick="return confirm('¿Está seguro de finalizar esta orden?');">
+
+                    <i class="fas fa-check-circle"></i>
+                    Finalizar Orden
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+                <div class="card-body">
+
+                    <div class="table-responsive">
+
+                        <table class="table table-striped">
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Código</th>
+
+                                    <th>Nombre</th>
+
+                                    <th>Cantidad</th>
+
+                                    <th>Estado</th>
+
+                                    <th>Fecha Solicitud</th>
+
+                                    <th>Notas</th>
+
+                                </tr>
+
+                            </thead>
+
+
+                            <tbody>
+
+
+                                {% for solicitud in orden.repuestos %}
+
+                                <tr>
+
+
+                                    <td>
+
+                                        {{ solicitud.repuesto.codigo }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ solicitud.repuesto.nombre }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ solicitud.cantidad }}
+
+                                    </td>
+
+
+                                    <td>
+
+
+                                        {% if solicitud.estado == 'Solicitado' %}
+
+                                            <span class="badge bg-primary">
+
+                                                Solicitado
+
+                                            </span>
+
+
+                                        {% elif solicitud.estado == 'Aprobado' %}
+
+                                            <span class="badge bg-success">
+
+                                                Aprobado
+
+                                            </span>
+
+
+                                        {% elif solicitud.estado == 'Rechazado' %}
+
+                                            <span class="badge bg-danger">
+
+                                                Rechazado
+
+                                            </span>
+
+
+                                        {% elif solicitud.estado == 'Entregado' %}
+
+                                            <span class="badge bg-info">
+
+                                                Entregado
+
+                                            </span>
+
+
+                                        {% else %}
+
+                                            <span class="badge bg-secondary">
+
+                                                {{ solicitud.estado }}
+
+                                            </span>
+
+                                        {% endif %}
+
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ solicitud.fecha_solicitud.strftime('%Y-%m-%d %H:%M') }}
+
+                                    </td>
+
+
+                                    <td>
+
+                                        {{ solicitud.notas or '-' }}
+
+                                    </td>
+
+
+                                </tr>
+
+
+                                {% else %}
+
+                                <tr>
+
+                                    <td colspan="6"
+                                        class="text-center">
+
+                                        No hay repuestos solicitados
+
+                                    </td>
+
+                                </tr>
+
+                                {% endfor %}
+
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- =============================== -->
+            <!-- BOTÓN VOLVER -->
+            <!-- =============================== -->
+
+            <div class="d-flex justify-content-between align-items-center mb-4">
+
+
+                <a href="{{ url_for('panel_mecanico') }}"
+                   class="btn btn-secondary">
+
+                    <i class="fas fa-arrow-left"></i>
+
+                    Volver al Panel
+
+                </a>
+
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,163 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Panel de Técnico - Taller de Motos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <!-- Cabecera idéntica al Admin -->
+    <div class="card shadow-sm border-0 mb-4">
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center flex-wrap">
+                <div>
+                    <h1 class="display-5 fw-bold text-primary mb-1"><i class="fas fa-motorcycle"></i> Familia Motera</h1>
+<p class="text-muted mb-0">
+    Sistema de Gestión del Taller
+</p>
+                </div>
+                <div class="text-end">
+                    <h5 class="mb-1">Panel Operativo Taller</h5>
+                    <small class="text-secondary">
+                        Bienvenido, {{ current_user.nombre_completo or current_user.nombre_usuario }}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div> 
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- Sección de Estadísticas para Mecánico -->
+    <div class="row mb-4">
+        <!-- Estadísticas para Mecánico -->
+<div class="row mb-4">
+
+    <!-- Órdenes Pendientes -->
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('ordenes_mecanico', estado='pendientes') }}"
+           class="text-decoration-none">
+            <div class="card bg-warning text-dark h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">Tareas Pendientes</h5>
+                    <div class="mt-3">
+                        <span class="h2 fw-bold">{{ ordenes_pendientes }}</span>
+                        <p class="text-muted mb-0">Motos esperando diagnóstico</p>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Órdenes en Proceso -->
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('ordenes_mecanico', estado='proceso') }}"
+           class="text-decoration-none">
+            <div class="card bg-info text-white h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">En Reparación</h5>
+                    <div class="mt-3">
+                        <span class="h2 fw-bold">{{ ordenes_proceso }}</span>
+                        <p class="text-light mb-0">Motos en tu estación de trabajo</p>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+    <!-- Órdenes Completadas -->
+    <div class="col-md-4 mb-3">
+        <a href="{{ url_for('ordenes_mecanico', estado='completadas') }}"
+           class="text-decoration-none">
+            <div class="card bg-success text-white h-100 border-0 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">Completadas</h5>
+                    <div class="mt-3">
+                        <span class="h2 fw-bold">{{ ordenes_completadas }}</span>
+                        <p class="text-light mb-0">Listo para entregar hoy</p>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+
+</div>
+
+    <!-- Órdenes de Trabajo Asignadas -->
+    <div class="card mb-4 border-0 shadow-sm">
+        <div class="card-header bg-primary text-white py-3">
+            <h5 class="mb-0 fw-bold"><i class="fas fa-tools"></i> Mis Órdenes de Trabajo Asignadas</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>ID Orden</th>
+                            <th>Placa / Moto</th>
+                            <th>Diagnóstico</th>
+                            <th>Estado Actual</th>
+                            <th>Fecha de Entrada</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for orden in ordenes_trabajo %}
+                        <tr>
+                            <td class="fw-bold">#{{ orden.id }}</td>
+                            <td>
+                                <span class="badge bg-dark mb-1">{{ orden.reserva_servicio.motocicleta.placa }}</span><br>
+                                <small class="text-muted">{{ orden.reserva_servicio.motocicleta.marca }} {{ orden.reserva_servicio.motocicleta.modelo }}</small>
+                            </td>
+                            <td>
+                                <p class="mb-0 text-truncate" style="max-width: 250px;">{{ orden.diagnostico }}</p>
+                            </td>
+                            <td>
+                                <span class="badge 
+                                    {% if orden.estado == 'Pendiente' %}bg-warning text-dark
+                                    {% elif orden.estado == 'En Proceso' %}bg-info
+                                    {% elif orden.estado == 'Finalizada' %}bg-success
+                                    {% else %}bg-secondary{% endif %}">
+                                    {{ orden.estado }}
+                                </span>
+                            </td>
+                            <td>{{ orden.fecha_inicio.strftime('%Y-%m-%d %H:%M') }}</td>
+                            <td>
+    {% if orden.estado == 'Completado' %}
+        <a href="{{ url_for('editar_orden_trabajo', orden_id=orden.id) }}"
+           class="btn btn-secondary btn-sm fw-bold">
+            <i class="fas fa-eye"></i> Ver Orden
+        </a>
+    {% else %}
+        <a href="{{ url_for('editar_orden_trabajo', orden_id=orden.id) }}"
+           class="btn btn-primary btn-sm fw-bold">
+            <i class="fas fa-cog"></i> Trabajar
+        </a>
+    {% endif %}
+</td>
+</tr>
+
+{% else %}
+
+<tr>
+    <td colspan="6" class="text-center text-muted py-4">
+        No tienes órdenes de trabajo asignadas en este momento
+    </td>
+</tr>
+
+{% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+
+

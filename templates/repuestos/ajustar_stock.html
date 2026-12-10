@@ -1,0 +1,79 @@
+﻿{% extends "base.html" %}
+
+{% block title %}Ajustar Stock - {{ repuesto.nombre }}{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card">
+        <div class="card-header">
+            <h4>Ajustar Stock de Repuesto</h4>
+        </div>
+        <div class="card-body">
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <h5>Información del Repuesto</h5>
+                    <p><strong>Código:</strong> {{ repuesto.codigo }}</p>
+                    <p><strong>Nombre:</strong> {{ repuesto.nombre }}</p>
+                    <p><strong>Stock Actual:</strong> {{ repuesto.stock }}</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ url_for('ajustar_stock', repuesto_id=repuesto.id) }}" class="needs-validation" novalidate>
+                {{ form.csrf_token }}
+                
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label for="tipo_movimiento" class="form-label">Tipo de Movimiento</label>
+                        <select class="form-select" id="tipo_movimiento" name="tipo_movimiento" required>
+                            <option value="">Seleccione...</option>
+                            <option value="entrada">Entrada</option>
+                            <option value="salida">Salida</option>
+                        </select>
+                        <div class="invalid-feedback">
+                            Por favor seleccione el tipo de movimiento.
+                        </div>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label for="cantidad" class="form-label">Cantidad</label>
+                        <input type="number" class="form-control" id="cantidad" name="cantidad" required min="1">
+                        <div class="invalid-feedback">
+                            Por favor ingrese una cantidad válida.
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="motivo" class="form-label">Motivo del Ajuste</label>
+                    <textarea class="form-control" id="motivo" name="motivo" rows="3" required></textarea>
+                    <div class="invalid-feedback">
+                        Por favor ingrese el motivo del ajuste.
+                    </div>
+                </div>
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a href="{{ url_for('lista_repuestos') }}" class="btn btn-secondary">Cancelar</a>
+                    <button type="submit" class="btn btn-primary">Guardar Ajuste</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+// Validación del formulario
+(function () {
+    'use strict'
+    var forms = document.querySelectorAll('.needs-validation')
+    Array.prototype.slice.call(forms).forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!form.checkValidity()) {
+                event.preventDefault()
+                event.stopPropagation()
+            }
+            form.classList.add('was-validated')
+        }, false)
+    })
+})()
+</script>
+{% endblock %} 
