@@ -1687,8 +1687,9 @@ def crear_orden_trabajo():
             ReservaServicio.fecha_hora
         ).all()
 
-        mecanicos = Usuario.query.filter_by(
-            rol='mecanico'
+        mecanicos = Usuario.query.filter(
+            Usuario.rol.in_(['mecanico', 'tecnico']),
+            Usuario.nombre_usuario != 'mecanico'
         ).all()
 
         return render_template(
