@@ -1687,8 +1687,9 @@ def crear_orden_trabajo():
             ReservaServicio.fecha_hora
         ).all()
 
+        from sqlalchemy import func
         mecanicos = Usuario.query.filter(
-            Usuario.rol.in_(['mecanico', 'tecnico']),
+            func.lower(Usuario.rol).in_(['mecanico', 'tecnico', 'mec?nico', 't?cnico']),
             Usuario.nombre_usuario != 'mecanico'
         ).all()
 
