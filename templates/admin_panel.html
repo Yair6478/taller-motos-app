@@ -381,9 +381,18 @@
                     </thead>
                     <tbody>
                         {% for orden in ordenes_trabajo %}
-    <tr>
-        ...
-    </tr>
+<tr>
+    <td>#{{ orden.id }}</td>
+    <td>{{ orden.reserva_servicio.nombre_cliente if orden.reserva_servicio else 'Cliente' }}</td>
+    <td>{{ orden.reserva_servicio.tipo_servicio_rel.nombre if orden.reserva_servicio and orden.reserva_servicio.tipo_servicio_rel else '-' }}</td>
+    <td>{{ orden.mecanico.nombre_usuario if orden.mecanico else (orden.mecanico_nombre_historico or 'Sin asignar') }}</td>
+    <td><span class="badge bg-info text-dark">{{ orden.estado }}</span></td>
+    <td>{{ orden.fecha_inicio.strftime('%d/%m/%Y %H:%M') if orden.fecha_inicio else '-' }}</td>
+    <td>
+        <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
+        <a href="{{ url_for('editar_orden_trabajo', orden_id=orden.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
+    </td>
+</tr>
 {% else %}
     <tr>
         <td colspan="7" class="text-center">

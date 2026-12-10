@@ -54,7 +54,7 @@
 
                 <small>
                     Técnico:
-                    <strong>{{ orden.tecnico.nombre_usuario }}</strong>
+                    <strong>{{ orden.mecanico.nombre_usuario if orden.mecanico else 'Sin asignar' }}</strong>
                 </small>
 
             </div>
@@ -90,8 +90,8 @@
                 <div class="mb-3">
                     <label for="mecanico_id" class="form-label">Técnico Asignado</label>
                     <select class="form-select" id="mecanico_id" name="mecanico_id" required>
-                        {% for tecnico in tecnicos %}
-                        <option value="{{ mecanico.id }}" {% if mecanico.id == orden.mecanico_id %}selected{% endif %}>
+                        {% for m in mecanicos %}
+                        <option value="{{ m.id }}" {% if m.id == orden.mecanico_id %}selected{% endif %}>
                             {{ tecnico.nombre_usuario }}
                         </option>
                         {% endfor %}
