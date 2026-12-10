@@ -4508,3 +4508,7 @@ def service_worker():
     response.headers["Content-Type"] = "application/javascript"
     response.headers["Service-Worker-Allowed"] = "/"
     return response
+
+@app.route("/favicon.ico")
+def favicon():
+    return send_from_directory("static/icons", "icon-192.png", mimetype="image/png")
