@@ -35,8 +35,8 @@
                     <label for="mecanico_id" class="form-label">Asignar Técnico</label>
                     <select class="form-select" id="mecanico_id" name="mecanico_id" required>
                         <option value="">Seleccione un técnico...</option>
-                        {% for tecnico in tecnicos %}
-                        <option value="{{ mecanico.id }}">{{ tecnico.nombre_usuario }}</option>
+                        {% for tecnico in mecanicos %}
+                        <option value="{{ tecnico.id }}">{{ tecnico.nombre_completo or tecnico.nombre_usuario }}</option>
                         {% endfor %}
                     </select>
                 </div>
