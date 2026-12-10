@@ -3013,7 +3013,8 @@ def agregar_servicio_adicional(orden_id):
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        app.logger.exception("Error al actualizar usuario %s", usuario_id)
+        return jsonify({'error': str(e) or 'Error al actualizar el usuario.'}), 500
 
 @app.route('/eliminar_servicio_adicional/<int:orden_id>/<int:servicio_id>', methods=['POST'])
 @login_required
@@ -3136,7 +3137,8 @@ def agregar_usuario():
 
     except Exception as e:
         db.session.rollback()
-        return jsonify({'error': str(e)}), 500
+        app.logger.exception('Error al actualizar usuario %s', usuario_id)
+        return jsonify({'error': str(e) or 'Error al actualizar el usuario.'}), 500
 
         
 
