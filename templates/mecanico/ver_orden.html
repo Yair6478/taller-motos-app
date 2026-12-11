@@ -523,13 +523,18 @@
 
 
 {% set _rol = (current_user.rol or '')|string|lower|trim %}{% if _rol in ['admin', 'admin1', 'admin2', 'administrador'] %}{{ url_for('admin_panel') }}{% elif _rol == 'recepcionista' %}{{ url_for('panel_recepcionista') }}{% else %}{{ url_for('panel_mecanico') }}{% endif %}
-                   class="btn btn-secondary">
-
-                    <i class="fas fa-arrow-left"></i>
-
-                    Volver al Panel
-
-                </a>
+{% set _rol = (current_user.rol or '')|string|lower|trim %}
+{% if _rol in ['admin', 'admin1', 'admin2', 'administrador'] %}
+    {% set _destino_panel = url_for('admin_panel') %}
+{% elif _rol == 'recepcionista' %}
+    {% set _destino_panel = url_for('panel_recepcionista') %}
+{% else %}
+    {% set _destino_panel = url_for('panel_mecanico') %}
+{% endif %}
+<a href="{{ _destino_panel }}" class="btn btn-secondary">
+    <i class="fas fa-arrow-left"></i>
+    Volver al Panel
+</a>
 
 
             </div>
