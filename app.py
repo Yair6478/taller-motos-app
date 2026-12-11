@@ -3113,27 +3113,53 @@ def editar_usuario(usuario_id):
         return render_template('editar_usuario.html', usuario=usuario)
 
     try:
-        nombre_usuario = (request.form.get('nombre_usuario') or request.form.get('username') or '').strip()
-        nombre_completo = (request.form.get('nombre_completo') or '').strip()
-        clave = (request.form.get('clave') or '').strip()
-        rol = (request.form.get('rol') or '').strip().lower()
+        payload = request.get_json(silent=True) if request.is_json else {}
+        if not isinstance(payload, dict):
+            payload = {}
 
-        if (current_user.rol or '').strip().lower() != 'admin':
-            return jsonify({'error': 'Solo el administrador principal puede editar usuarios o roles.'}), 403
+        def _campo(*keys):
+            for k in keys:
+                if k in request.form and request.form.get(k) is not None:
+                    return str(request.form.get(k)).strip()
+                if k in payload and payload.get(k) is not None:
+                    return str(payload.get(k)).strip()
+            return ''
 
-        rol = rol.lower()
-        roles_validos = ['admin', 'administrador', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
-        if not nombre_usuario or rol not in roles_validos:
-            return jsonify({'error': f'Verifica el nombre y el rol (usuario={nombre_usuario!r}, rol={rol!r}).'}), 400
+        nombre_usuario = _campo('nombre_usuario', 'username') or (usuario.nombre_usuario or '').strip()
+        nombre_completo = _campo('nombre_completo', 'full_name')
+        clave = _campo('clave', 'password')
+        rol_raw = _campo('rol', 'role') or (usuario.rol or '').strip()
+        rol = rol_raw.lower()
+
+        mapa_roles = {
+            'administrador': 'admin',
+            'admin': 'admin',
+            'admin1': 'admin1',
+            'admin2': 'admin2',
+            'recepcionista': 'recepcionista',
+            'mecanico': 'mecanico',
+            'mec?nico': 'mecanico',
+            'cliente': 'cliente',
+        }
+        rol_normalizado = mapa_roles.get(rol, rol)
+
+        rol_actual_usuario = (current_user.rol or '').strip().lower()
+        es_admin_principal = rol_actual_usuario in ['admin', 'administrador'] or (current_user.nombre_usuario or '').strip().lower() == 'admin'
+        if not es_admin_principal and usuario.id != current_user.id:
+            return jsonify({'error': 'Solo el administrador principal puede editar otros usuarios o roles.'}), 403
+
+        roles_validos = ['admin', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
+        if not nombre_usuario or rol_normalizado not in roles_validos:
+            return jsonify({
+                'error': f'Verifica el nombre y el rol (usuario={nombre_usuario!r}, rol={rol_raw!r}).'
+            }), 400
 
         es_cuenta_admin_protegida = (
             (usuario.nombre_usuario or '').strip().lower() == 'admin'
             or (usuario.rol or '').strip().lower() == 'admin'
         )
         if es_cuenta_admin_protegida:
-            if (current_user.nombre_usuario or '').strip().lower() != 'admin' and usuario.id != current_user.id:
-                return jsonify({'error': 'No se puede modificar la cuenta del administrador principal.'}), 403
-            if rol != 'admin':
+            if rol_normalizado != 'admin':
                 return jsonify({'error': 'No se puede cambiar el rol de la cuenta admin.'}), 403
             if nombre_usuario.lower() != 'admin':
                 return jsonify({'error': 'No se puede renombrar el usuario admin.'}), 403
@@ -3148,7 +3174,7 @@ def editar_usuario(usuario_id):
 
         usuario.nombre_usuario = nombre_usuario
         usuario.nombre_completo = nombre_completo
-        usuario.rol = rol
+        usuario.rol = rol_normalizado
 
         if clave:
             usuario.set_password(clave)
