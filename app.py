@@ -3122,9 +3122,9 @@ def editar_usuario(usuario_id):
             return jsonify({'error': 'Solo el administrador principal puede editar usuarios o roles.'}), 403
 
         rol = rol.lower()
-        roles_validos = ['admin', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
+        roles_validos = ['admin', 'administrador', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
         if not nombre_usuario or rol not in roles_validos:
-            return jsonify({'error': 'Verifica el nombre y el rol.'}), 400
+            return jsonify({'error': f'Verifica el nombre y el rol (usuario={nombre_usuario!r}, rol={rol!r}).'}), 400
 
         es_cuenta_admin_protegida = (
             (usuario.nombre_usuario or '').strip().lower() == 'admin'
