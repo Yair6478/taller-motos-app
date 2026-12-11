@@ -2392,7 +2392,8 @@ def eliminar_recibo_caja(factura_id):
         factura.estado = 'Anulada'
         db.session.commit()
         flash('Recibo de caja anulado exitosamente', 'success')
-        return redirect(url_for('panel_recepcionista'))
+        destino = 'admin_panel' if str(getattr(current_user, 'rol', '')).lower() in ('admin', 'administrador') else 'panel_recepcionista'
+        return redirect(url_for(destino))
 
     except Exception as e:
         db.session.rollback()
