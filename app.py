@@ -3072,10 +3072,12 @@ def ver_servicio(tipo):
 @login_required
 @roles_required('admin')
 def agregar_usuario():
+    if (current_user.rol or '').strip().lower() != 'admin':
+        return jsonify({'error': 'Solo el administrador principal puede crear usuarios.'}), 403
     try:
-        nombre_usuario = request.form.get('nombre_usuario')
+        nombre_usuario = (request.form.get('nombre_usuario') or '').strip()
         clave = request.form.get('clave')
-        rol = request.form.get('rol')
+        rol = (request.form.get('rol') or '').strip().lower()
 
         if not all([nombre_usuario, clave, rol]):
             return jsonify({'error': 'Todos los campos son requeridos'}), 400
@@ -3116,8 +3118,25 @@ def editar_usuario(usuario_id):
         clave = request.form.get('clave', '').strip()
         rol = request.form.get('rol', '').strip()
 
-        if not nombre_usuario or rol not in ['admin', 'recepcionista', 'mecanico', 'cliente']:
+        if (current_user.rol or '').strip().lower() != 'admin':
+            return jsonify({'error': 'Solo el administrador principal puede editar usuarios o roles.'}), 403
+
+        rol = rol.lower()
+        roles_validos = ['admin', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
+        if not nombre_usuario or rol not in roles_validos:
             return jsonify({'error': 'Verifica el nombre y el rol.'}), 400
+
+        es_cuenta_admin_protegida = (
+            (usuario.nombre_usuario or '').strip().lower() == 'admin'
+            or (usuario.rol or '').strip().lower() == 'admin'
+        )
+        if es_cuenta_admin_protegida:
+            if (current_user.nombre_usuario or '').strip().lower() != 'admin' and usuario.id != current_user.id:
+                return jsonify({'error': 'No se puede modificar la cuenta del administrador principal.'}), 403
+            if rol != 'admin':
+                return jsonify({'error': 'No se puede cambiar el rol de la cuenta admin.'}), 403
+            if nombre_usuario.lower() != 'admin':
+                return jsonify({'error': 'No se puede renombrar el usuario admin.'}), 403
 
         existente = Usuario.query.filter(
             Usuario.nombre_usuario == nombre_usuario,
@@ -3147,8 +3166,12 @@ def editar_usuario(usuario_id):
 def eliminar_usuario(id):
     usuario = Usuario.query.get_or_404(id)
 
-    if usuario.nombre_usuario == 'admin':
-        flash('No se puede eliminar el usuario administrador.', 'danger')
+    if (current_user.rol or '').strip().lower() != 'admin':
+        flash('Solo el administrador principal puede eliminar usuarios.', 'danger')
+        return redirect(url_for('admin_panel'))
+
+    if (usuario.nombre_usuario or '').strip().lower() == 'admin' or (usuario.rol or '').strip().lower() == 'admin':
+        flash('No se puede eliminar la cuenta ni el rol del administrador principal.', 'danger')
         return redirect(url_for('admin_panel'))
 
     administrador = Usuario.query.filter(
