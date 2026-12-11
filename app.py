@@ -3113,10 +3113,10 @@ def editar_usuario(usuario_id):
         return render_template('editar_usuario.html', usuario=usuario)
 
     try:
-        nombre_usuario = request.form.get('nombre_usuario', '').strip()
-        nombre_completo = request.form.get('nombre_completo', '').strip()
-        clave = request.form.get('clave', '').strip()
-        rol = request.form.get('rol', '').strip()
+        nombre_usuario = (request.form.get('nombre_usuario') or request.form.get('username') or '').strip()
+        nombre_completo = (request.form.get('nombre_completo') or '').strip()
+        clave = (request.form.get('clave') or '').strip()
+        rol = (request.form.get('rol') or '').strip().lower()
 
         if (current_user.rol or '').strip().lower() != 'admin':
             return jsonify({'error': 'Solo el administrador principal puede editar usuarios o roles.'}), 403
