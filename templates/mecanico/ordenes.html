@@ -9,7 +9,7 @@
     <div class="d-flex justify-content-between align-items-center mb-4">
         <h2 class="fw-bold">Mis Órdenes de Trabajo</h2>
 
-        <a href="{{ url_for('panel_mecanico') }}"
+{% set _rol = (current_user.rol or '')|string|lower|trim %}{% if _rol in ['admin', 'admin1', 'admin2', 'administrador'] %}{{ url_for('admin_panel') }}{% elif _rol == 'recepcionista' %}{{ url_for('panel_recepcionista') }}{% else %}{{ url_for('panel_mecanico') }}{% endif %}
            class="btn btn-secondary">
             Volver al panel
         </a>

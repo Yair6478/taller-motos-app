@@ -137,7 +137,7 @@
             <!-- MENÚ IZQUIERDO -->
             <ul class="navbar-nav">
 
-                {% if current_user.rol == 'admin' %}
+                {% if (current_user.rol or '')|string|lower|trim in ['admin', 'admin1', 'admin2', 'administrador'] %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('admin_panel') }}">
                         <i class="fas fa-chart-line"></i> Dashboard
@@ -145,7 +145,7 @@
                 </li>
                 {% endif %}
 
-                {% if current_user.rol == 'recepcionista' %}
+                {% if (current_user.rol or '')|string|lower|trim == 'recepcionista' %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('panel_recepcionista') }}">
                         Panel Recepcionista
@@ -153,7 +153,7 @@
                 </li>
                 {% endif %}
 
-                {% if current_user.rol == 'mecanico' %}
+                {% if (current_user.rol or '')|string|lower|trim == 'mecanico' %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('panel_mecanico') }}">
                         Panel Mecánico
@@ -162,19 +162,19 @@
                 {% endif %}
 
                 <!-- 🔧 REPUESTOS -->
-                {% if current_user.rol == 'admin' %}
+                {% if (current_user.rol or '')|string|lower|trim in ['admin', 'admin1', 'admin2', 'administrador'] %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('listar_repuestos') }}">
                         <i class="fas fa-boxes"></i> Repuestos
                     </a>
                 </li>
-                {% elif current_user.rol == 'recepcionista' %}
+                {% elif (current_user.rol or '')|string|lower|trim == 'recepcionista' %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('listar_repuestos') }}">
                         Catálogo de Repuestos
                     </a>
                 </li>
-                {% elif current_user.rol == 'mecanico' %}
+                {% elif (current_user.rol or '')|string|lower|trim == 'mecanico' %}
                 <li class="nav-item">
                     <a class="nav-link" href="#">
                         Repuestos (Solo solicitud desde órdenes)
