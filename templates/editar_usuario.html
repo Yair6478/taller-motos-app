@@ -80,8 +80,15 @@
             const successMessage = document.getElementById('success-message');
             
             try {
+                const csrfTokenEl = document.querySelector('meta[name="csrf-token"]') || document.querySelector('input[name="csrf_token"]');
+                const csrfToken = csrfTokenEl ? csrfTokenEl.value : "{{ csrf_token() }}";
+                const headers = {};
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
                 const response = await fetch("{{ url_for('editar_usuario', usuario_id=usuario.id) }}", {
                     method: 'POST',
+                    headers: headers,
                     body: formData
                 });
                 
