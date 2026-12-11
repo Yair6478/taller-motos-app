@@ -92,7 +92,7 @@
 
                 <!-- Botones -->
                 <div class="d-flex justify-content-between">
-                    <a href="{{ url_for('panel_recepcionista') }}" class="btn btn-secondary">
+                    <a href="{{ url_for('admin_panel') if current_user.rol|lower == 'admin' else url_for('panel_recepcionista') }}" class="btn btn-secondary">
                         <i class="fas fa-arrow-left"></i> Volver
                     </a>
                     <button type="submit" class="btn btn-primary">
