@@ -986,7 +986,7 @@ def login():
 
 @app.route('/admin_panel')
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def admin_panel():
 
     buscar = request.args.get('buscar', '').strip()
@@ -1194,7 +1194,7 @@ def admin_panel():
 
 @app.route('/ingresos')
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def ingresos():
 
     facturas_pagadas = Factura.query.filter_by(
@@ -1215,7 +1215,7 @@ def ingresos():
 
 @app.route('/registrar_usuario', methods=['POST'])
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def registrar_usuario():
     try:
         nombre_usuario = request.form.get('nombre_usuario')
@@ -1252,7 +1252,7 @@ def registrar_usuario():
 
 @app.route('/marcar_orden_entregada/<int:orden_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def marcar_orden_entregada(orden_id):
 
     try:
@@ -1288,7 +1288,7 @@ def marcar_orden_entregada(orden_id):
 
 @app.route('/panel_recepcionista')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def panel_recepcionista():
 
     citas_pendientes = ReservaServicio.query.filter(
@@ -1369,7 +1369,7 @@ def panel_recepcionista():
 
 @app.route('/aprobar_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def aprobar_repuesto(solicitud_id):
 
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
@@ -1452,7 +1452,7 @@ def aprobar_repuesto(solicitud_id):
 
 @app.route('/reabastecer_repuesto/<int:repuesto_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def reabastecer_repuesto(repuesto_id):
 
     repuesto = Repuesto.query.get_or_404(repuesto_id)
@@ -1494,7 +1494,7 @@ def reabastecer_repuesto(repuesto_id):
 
 @app.route('/rechazar_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def rechazar_repuesto(solicitud_id):
 
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
@@ -1564,7 +1564,7 @@ def rechazar_repuesto(solicitud_id):
         return redirect(url_for('panel_recepcionista'))
 @app.route('/panel_mecanico')
 @login_required
-@roles_required('mecanico')
+@roles_required('mecanico', 'admin', 'admin1', 'admin2')
 def panel_mecanico():
 
     ordenes_trabajo = OrdenTrabajo.query.filter_by(
@@ -1669,7 +1669,7 @@ def logout():
 
 @app.route('/crear_orden_trabajo', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_orden_trabajo():
 
     if request.method == 'GET':
@@ -2072,7 +2072,7 @@ def actualizar_estado_orden(orden_id):
 
 @app.route('/crear_recibo_caja/<int:orden_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_recibo_caja(orden_id):
 
     orden = OrdenTrabajo.query.get_or_404(orden_id)
@@ -2277,14 +2277,14 @@ def crear_recibo_caja(orden_id):
         )
 @app.route('/ver_recibo_caja/<int:factura_id>')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def ver_recibo_caja(factura_id):
     factura = Factura.query.get_or_404(factura_id)
     return render_template('ver_recibo_caja.html', factura=factura)
 
 @app.route('/marcar_recibo_pagado/<int:factura_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def marcar_recibo_pagado(factura_id):
 
     try:
@@ -2334,7 +2334,7 @@ def marcar_recibo_pagado(factura_id):
 
 @app.route('/editar_recibo_caja/<int:factura_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def editar_recibo_caja(factura_id):
     factura = Factura.query.get_or_404(factura_id)
 
@@ -2380,7 +2380,7 @@ def editar_recibo_caja(factura_id):
 
 @app.route('/eliminar_recibo_caja/<int:factura_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def eliminar_recibo_caja(factura_id):
     factura = Factura.query.get_or_404(factura_id)
 
@@ -2402,7 +2402,7 @@ def eliminar_recibo_caja(factura_id):
 
 @app.route('/crear_cliente', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_cliente():
     form = ClienteForm()
 
@@ -2461,7 +2461,7 @@ def crear_cliente():
 
 @app.route('/eliminar_cliente/<int:cliente_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def eliminar_cliente(cliente_id):
     try:
         cliente = Cliente.query.get_or_404(cliente_id)
@@ -2482,7 +2482,7 @@ def eliminar_cliente(cliente_id):
 
 @app.route('/registrar_moto/<int:cliente_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def registrar_moto(cliente_id):
     cliente = Cliente.query.get_or_404(cliente_id)
     form = MotoForm()
@@ -2516,7 +2516,7 @@ def registrar_moto(cliente_id):
 
 @app.route('/listar_clientes')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def listar_clientes():
 
     clientes = Cliente.query.all()
@@ -2530,7 +2530,7 @@ def listar_clientes():
 
 @app.route('/eliminar_cita/<int:cita_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def eliminar_cita(cita_id):
     try:
         cita = ReservaServicio.query.get_or_404(cita_id)
@@ -2545,7 +2545,7 @@ def eliminar_cita(cita_id):
 
 @app.route('/crear_cita', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_cita():
     form = CitaForm()
     clientes = Cliente.query.all()
@@ -2606,7 +2606,7 @@ def crear_cita():
 
 @app.route('/citas_pendientes')
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def citas_pendientes():
 
     citas = ReservaServicio.query.filter_by(
@@ -2697,7 +2697,7 @@ def confirmacion_cita(reserva_id):
 
 @app.route('/buscar_cliente_documento')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def buscar_cliente_documento():
     tipo = request.args.get('tipo_documento', '').strip()
     numero = request.args.get('numero_documento', '').strip()
@@ -2732,7 +2732,7 @@ def buscar_cliente_documento():
     })
 @app.route('/get_motocicletas/<int:cliente_id>')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def get_motocicletas(cliente_id):
     cliente = Cliente.query.get_or_404(cliente_id)
     motocicletas = Motocicleta.query.filter_by(cliente_id=cliente_id).all()
@@ -2750,7 +2750,7 @@ def get_motocicletas(cliente_id):
 
 @app.route('/editar_orden_trabajo/<int:orden_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico')
+@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
 def editar_orden_trabajo(orden_id):
 
     orden = OrdenTrabajo.query.options(
@@ -2923,7 +2923,7 @@ def editar_orden_trabajo(orden_id):
 
 @app.route('/agregar_servicio_adicional/<int:orden_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico')
+@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
 def agregar_servicio_adicional(orden_id):
     try:
         data = request.get_json()
@@ -2978,7 +2978,7 @@ def agregar_servicio_adicional(orden_id):
 
 @app.route('/eliminar_servicio_adicional/<int:orden_id>/<int:servicio_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico')
+@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
 def eliminar_servicio_adicional(orden_id, servicio_id):
     try:
         orden = OrdenTrabajo.query.get_or_404(orden_id)
@@ -3070,7 +3070,7 @@ def ver_servicio(tipo):
 
 @app.route('/agregar_usuario', methods=['POST'])
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def agregar_usuario():
     if (current_user.rol or '').strip().lower() != 'admin':
         return jsonify({'error': 'Solo el administrador principal puede crear usuarios.'}), 403
@@ -3105,7 +3105,7 @@ def agregar_usuario():
 
 @app.route('/usuarios/editar/<int:usuario_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def editar_usuario(usuario_id):
     usuario = Usuario.query.get_or_404(usuario_id)
 
@@ -3162,7 +3162,7 @@ def editar_usuario(usuario_id):
 
 @app.route('/usuarios/eliminar/<int:id>')
 @login_required
-@roles_required('admin')
+@roles_required('admin', 'admin1', 'admin2')
 def eliminar_usuario(id):
     usuario = Usuario.query.get_or_404(id)
 
@@ -3226,7 +3226,7 @@ def eliminar_usuario(id):
 
 @app.route('/editar_cliente/<int:cliente_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def editar_cliente(cliente_id):
 
     cliente = Cliente.query.get_or_404(cliente_id)
@@ -3274,7 +3274,7 @@ def editar_cliente(cliente_id):
 
 @app.route('/repuestos')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def listar_repuestos():
 
     repuestos = Repuesto.query.order_by(Repuesto.nombre).all()
@@ -3288,7 +3288,7 @@ def listar_repuestos():
 
 @app.route('/repuestos/crear', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_repuesto():
     form = RepuestoForm()
     if form.validate_on_submit():
@@ -3312,7 +3312,7 @@ def crear_repuesto():
 
 @app.route('/repuestos/editar/<int:repuesto_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def editar_repuesto(repuesto_id):
     repuesto = Repuesto.query.get_or_404(repuesto_id)
     form = RepuestoForm(obj=repuesto)
@@ -3366,7 +3366,7 @@ def editar_repuesto(repuesto_id):
 
 @app.route('/eliminar_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico') # <--- Cambiado para dar soporte a todos los roles
+@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
 def eliminar_repuesto(solicitud_id):
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
 
@@ -3396,7 +3396,7 @@ def eliminar_repuesto(solicitud_id):
 
 @app.route('/eliminar_repuesto_catalogo/<int:repuesto_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def eliminar_repuesto_catalogo(repuesto_id):
     repuesto = Repuesto.query.get_or_404(repuesto_id)
 
@@ -3416,7 +3416,7 @@ def eliminar_repuesto_catalogo(repuesto_id):
 
 @app.route('/eliminar_solicitud_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico') # <--- Cambiado para dar soporte a todos los roles
+@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
 def eliminar_solicitud_repuesto(solicitud_id):
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
 
@@ -3448,7 +3448,7 @@ def eliminar_solicitud_repuesto(solicitud_id):
 
 @app.route('/motocicletas')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def listar_motocicletas():
     placa = request.args.get('placa', '')
     cliente = request.args.get('cliente', '')
@@ -3501,7 +3501,7 @@ def listar_motocicletas():
     )
 @app.route('/recordatorio_whatsapp/<int:moto_id>')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def recordatorio_whatsapp(moto_id):
 
     moto = Motocicleta.query.get_or_404(moto_id)
@@ -3584,7 +3584,7 @@ def recordatorio_whatsapp(moto_id):
 
 @app.route('/motocicletas/editar/<int:moto_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def editar_motocicleta(moto_id):
     moto = Motocicleta.query.get_or_404(moto_id)
     form = MotoForm(obj=moto)
@@ -3608,7 +3608,7 @@ def editar_motocicleta(moto_id):
 
 @app.route('/motocicletas/<int:moto_id>/historial')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def historial_motocicleta(moto_id):
 
     moto = Motocicleta.query.get_or_404(moto_id)
@@ -3678,7 +3678,7 @@ def historial_motocicleta(moto_id):
 
 @app.route('/motocicletas/<int:moto_id>/kilometraje', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def registrar_kilometraje(moto_id):
 
     moto = Motocicleta.query.get_or_404(moto_id)
@@ -3732,14 +3732,14 @@ def registrar_kilometraje(moto_id):
 
 @app.route('/servicios')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def listar_servicios():
     servicios = Servicio.query.order_by(Servicio.nombre).all()
     return render_template('servicios/listar_servicios.html', servicios=servicios)
 
 @app.route('/servicios/crear', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def crear_servicio():
     if request.method == 'POST':
         try:
@@ -3762,7 +3762,7 @@ def crear_servicio():
 
 @app.route('/servicios/editar/<int:servicio_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def editar_servicio(servicio_id):
     servicio = Servicio.query.get_or_404(servicio_id)
 
@@ -3785,7 +3785,7 @@ def editar_servicio(servicio_id):
 
 @app.route('/historial/cliente/<int:cliente_id>')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def historial_cliente(cliente_id):
     cliente = Cliente.query.get_or_404(cliente_id)
     citas = ReservaServicio.query.filter_by(cliente_id=cliente_id).order_by(ReservaServicio.fecha_hora.desc()).all()
@@ -3806,7 +3806,7 @@ def historial_cliente(cliente_id):
 
 @app.route('/buscar/clientes')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def buscar_clientes():
     termino = request.args.get('q', '')
     if termino:
@@ -3832,7 +3832,7 @@ def buscar_clientes():
 
 @app.route('/buscar/motos')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def buscar_motos():
     placa = request.args.get('placa', '')
     if placa:
@@ -3855,7 +3855,7 @@ def buscar_motos():
 
 @app.route('/buscar/recibos_caja')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def buscar_recibos_caja():
     numero = request.args.get('numero', '')
     if numero:
@@ -3971,7 +3971,7 @@ def solicitar_repuesto(orden_id):
 
 @app.route('/mecanico/ver_orden/<int:orden_id>')
 @login_required
-@roles_required('mecanico', 'admin', 'recepcionista')
+@roles_required('mecanico', 'admin', 'recepcionista', 'admin1', 'admin2')
 def ver_orden_trabajo(orden_id):
 
     orden = OrdenTrabajo.query.options(
@@ -4003,7 +4003,7 @@ def ver_orden_trabajo(orden_id):
 
 @app.route('/catalogo_precios')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def catalogo_precios():
     repuestos = db.session.query(Repuesto).order_by(Repuesto.nombre).all()
 
@@ -4062,7 +4062,7 @@ def catalogo_precios():
 
 @app.route('/movimientos_inventario')
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def movimientos_inventario():
 
     movimientos = db.session.query(MovimientoRepuesto)\
@@ -4078,7 +4078,7 @@ def movimientos_inventario():
 
 @app.route('/ajustar_stock/<int:repuesto_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def ajustar_stock(repuesto_id):
     try:
         repuesto = Repuesto.query.get_or_404(repuesto_id)
@@ -4137,7 +4137,7 @@ def ajustar_stock(repuesto_id):
 
 @app.route('/importar_repuestos', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista')
+@roles_required('admin', 'recepcionista', 'admin1', 'admin2')
 def importar_repuestos():
     if 'archivo' not in request.files:
         flash('No se seleccionó ningún archivo', 'danger')
