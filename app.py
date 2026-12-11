@@ -2593,6 +2593,8 @@ def crear_cita():
                 db.session.commit()
 
                 flash('Cita creada exitosamente', 'success')
+                if getattr(current_user, 'rol', '') == 'admin':
+                    return redirect(url_for('citas_pendientes'))
                 return redirect(url_for('panel_recepcionista'))
 
             except Exception as e:
