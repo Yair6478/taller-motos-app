@@ -85,7 +85,17 @@
                     body: formData
                 });
                 
-                const data = await response.json();
+                const contentType = response.headers.get("content-type") || "";
+                let data = {};
+                if (contentType.includes("application/json")) {
+                    data = await response.json();
+                } else {
+                    const txt = await response.text();
+                    if (response.redirected || txt.includes("<form") && txt.toLowerCase().includes("login")) {
+                        throw new Error("Tu sesion expiro o no tienes permisos. Inicia sesion nuevamente.");
+                    }
+                    throw new Error("Respuesta inesperada del servidor (HTTP " + response.status + ").");
+                }
                 
                 if (response.ok) {
                     errorMessage.style.display = 'none';
