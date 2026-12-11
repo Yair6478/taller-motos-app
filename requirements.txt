@@ -5,3 +5,4 @@ Flask-WTF
 psycopg2-binary
 python-dotenv
 gunicorn==27.0.1
+psycopg[binary]
