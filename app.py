@@ -1003,11 +1003,11 @@ def admin_panel():
         print("========== BUSCANDO ==========")
         print("Texto:", buscar)
 
-    consulta_ordenes = consulta_ordenes.join(
-        ReservaServicio
-    ).filter(
-        ReservaServicio.nombre_cliente.ilike(f"%{buscar}%")
-    )
+        consulta_ordenes = consulta_ordenes.join(
+            ReservaServicio
+        ).filter(
+            ReservaServicio.nombre_cliente.ilike(f"%{buscar}%")
+        )
 
     ordenes_trabajo = consulta_ordenes.filter(
     OrdenTrabajo.estado.in_([
