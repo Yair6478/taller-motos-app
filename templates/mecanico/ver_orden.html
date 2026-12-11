@@ -541,4 +541,13 @@
 
 </div>
 
+
+{% if current_user.rol|lower in ['admin', 'recepcionista'] and orden.estado in ['Completado', 'Completada', 'Finalizada', 'Finalizado sin servicios'] and not orden.factura %}
+<div class="mt-3">
+    <a href="{{ url_for('crear_recibo_caja', orden_id=orden.id) }}" class="btn btn-success">
+        <i class="fas fa-file-invoice-dollar me-2"></i>Generar Recibo de Caja
+    </a>
+</div>
+{% endif %}
+
 {% endblock %}
