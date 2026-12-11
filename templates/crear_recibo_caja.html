@@ -208,7 +208,7 @@
 
                                 <td>
                                     ${{ "{:,.0f}".format(
-                                        item.repuesto.precio * item.cantidad
+                                        (item.repuesto.precio|float) * (item.cantidad|float)
                                     ) }}
                                 </td>
 
@@ -432,7 +432,7 @@
 
                     <strong id="mostrarIva">
                         ${{ "{:,.0f}".format(
-                            (valor_servicio + total_repuestos) * 0.19
+                            ((valor_servicio|float) + (total_repuestos|float)) * 0.19
                         ) }}
                     </strong>
 
@@ -451,7 +451,7 @@
                         id="mostrarTotal"
                     >
                         ${{ "{:,.0f}".format(
-                            (valor_servicio + total_repuestos) * 1.19
+                            ((valor_servicio|float) + (total_repuestos|float)) * 1.19
                         ) }}
                     </h4>
 
