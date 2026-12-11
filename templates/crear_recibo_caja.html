@@ -50,22 +50,22 @@
 
                 <div class="col-md-6 mb-2">
                     <strong>Cliente:</strong>
-                    {{ orden.reserva_servicio.nombre_cliente }}
+                    {{ orden.reserva_servicio.nombre_cliente if orden.reserva_servicio else 'N/A' }}
                 </div>
 
                 <div class="col-md-6 mb-2">
                     <strong>Servicio:</strong>
-                    {{ orden.reserva_servicio.tipo_servicio_rel.nombre }}
+                    {{ orden.reserva_servicio.tipo_servicio_rel.nombre if orden.reserva_servicio and orden.reserva_servicio.tipo_servicio_rel else 'Servicio' }}
                 </div>
 
                 <div class="col-md-6 mb-2">
                     <strong>Fecha:</strong>
-                    {{ orden.fecha_inicio.strftime('%Y-%m-%d') }}
+                    {{ orden.fecha_inicio.strftime('%Y-%m-%d') if orden.fecha_inicio else 'N/A' }}
                 </div>
 
                 <div class="col-md-6 mb-2">
                     <strong>Mecánico:</strong>
-                    {{ orden.mecanico.nombre_usuario }}
+                    {{ orden.mecanico.nombre_usuario if orden.mecanico else 'Sin asignar' }}
                 </div>
 
                 <div class="col-12 mt-2">
@@ -123,7 +123,7 @@
                         <input
                             type="text"
                             class="form-control"
-                            value="{{ orden.reserva_servicio.tipo_servicio_rel.nombre }}"
+                            value="{{ orden.reserva_servicio.tipo_servicio_rel.nombre if orden.reserva_servicio and orden.reserva_servicio.tipo_servicio_rel else 'Servicio' }}"
                             readonly
                         >
 
