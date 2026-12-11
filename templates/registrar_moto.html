@@ -1,30 +1,18 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block content %}
 <div class="container mt-4">
     <h2>Registrar Motocicleta</h2>
     <h4>Cliente: {{ cliente.nombre }}</h4>
-
-    {% if form.errors %}
-    <div class="alert alert-danger mt-3">
-        <ul class="mb-0">
-            {% for campo, errores in form.errors.items() %}
-                {% for error in errores %}
-                <li><strong>{{ campo }}:</strong> {{ error }}</li>
-                {% endfor %}
-            {% endfor %}
-        </ul>
-    </div>
-    {% endif %}
-
+    
     <form method="POST" class="mt-4">
         {{ form.csrf_token }}
-
+        
         <div class="mb-3">
             <label for="marca" class="form-label">Marca *</label>
             {{ form.marca(class="form-control") }}
             {% if form.marca.errors %}
-            <div class="alert alert-danger mt-1">
+            <div class="alert alert-danger">
                 {% for error in form.marca.errors %}
                 <span>{{ error }}</span>
                 {% endfor %}
@@ -36,7 +24,7 @@
             <label for="modelo" class="form-label">Modelo *</label>
             {{ form.modelo(class="form-control") }}
             {% if form.modelo.errors %}
-            <div class="alert alert-danger mt-1">
+            <div class="alert alert-danger">
                 {% for error in form.modelo.errors %}
                 <span>{{ error }}</span>
                 {% endfor %}
@@ -48,7 +36,7 @@
             <label for="placa" class="form-label">Placa *</label>
             {{ form.placa(class="form-control") }}
             {% if form.placa.errors %}
-            <div class="alert alert-danger mt-1">
+            <div class="alert alert-danger">
                 {% for error in form.placa.errors %}
                 <span>{{ error }}</span>
                 {% endfor %}
@@ -57,11 +45,11 @@
         </div>
 
         <div class="mb-3">
-            <label for="kilometraje_actual" class="form-label">Kilometraje Actual *</label>
-            {{ form.kilometraje_actual(class="form-control", value=(form.kilometraje_actual.data if form.kilometraje_actual.data is not none else 0), min=0) }}
-            {% if form.kilometraje_actual.errors %}
-            <div class="alert alert-danger mt-1">
-                {% for error in form.kilometraje_actual.errors %}
+            <label for="numero_motor" class="form-label">Número de Motor *</label>
+            {{ form.numero_motor(class="form-control") }}
+            {% if form.numero_motor.errors %}
+            <div class="alert alert-danger">
+                {% for error in form.numero_motor.errors %}
                 <span>{{ error }}</span>
                 {% endfor %}
             </div>
@@ -74,4 +62,4 @@
         </div>
     </form>
 </div>
-{% endblock %}
+{% endblock %} 

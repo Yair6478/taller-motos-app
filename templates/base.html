@@ -98,9 +98,6 @@
 </style>
 
     {% block extra_css %}{% endblock %}
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#198754">
-    <link rel="apple-touch-icon" href="/static/assets/images/icons/icon-192x192.png">
 </head>
 
 <body>
@@ -156,10 +153,10 @@
                 </li>
                 {% endif %}
 
-                {% if current_user.rol == 'tecnico' %}
+                {% if current_user.rol == 'mecanico' %}
                 <li class="nav-item">
                     <a class="nav-link" href="{{ url_for('panel_mecanico') }}">
-                        Panel Técnico
+                        Panel Mecánico
                     </a>
                 </li>
                 {% endif %}
@@ -177,7 +174,7 @@
                         Catálogo de Repuestos
                     </a>
                 </li>
-                {% elif current_user.rol == 'tecnico' %}
+                {% elif current_user.rol == 'mecanico' %}
                 <li class="nav-item">
                     <a class="nav-link" href="#">
                         Repuestos (Solo solicitud desde órdenes)
@@ -327,13 +324,5 @@ setInterval(actualizarReloj, 1000);
 actualizarReloj();
 </script>
 
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
-    });
-  }
-</script>
 </body>
 </html>
-

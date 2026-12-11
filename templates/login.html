@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
@@ -160,9 +160,6 @@
     transform:translateY(-2px);
 }
     </style>
-    <link rel="manifest" href="/static/manifest.json">
-    <meta name="theme-color" content="#198754">
-    <link rel="apple-touch-icon" href="/static/assets/images/icons/icon-192x192.png">
 </head>
 <body>
     <div class="login-container">
@@ -273,13 +270,5 @@ togglePassword.addEventListener("click", function(){
 });
 
 </script>
-<script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/service-worker.js").catch(() => {});
-    });
-  }
-</script>
 </body>
 </html>
-

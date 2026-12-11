@@ -1,5 +1,4 @@
-﻿
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Panel de Administrador - Taller de Motos{% endblock %}
 
@@ -25,25 +24,6 @@
             </div>
         </div>
     </div>
-
-<!-- ACCIONES RAPIDAS -->
-<div class="card shadow-sm border-0 mb-4">
-    <div class="card-body d-flex flex-wrap gap-2 justify-content-between align-items-center">
-        <span class="fw-bold text-secondary">Acciones rápidas</span>
-        <div class="d-flex flex-wrap gap-2">
-            <a href="{{ url_for('crear_cliente') }}" class="btn btn-primary btn-sm">
-                + Nuevo Cliente
-            </a>
-            <a href="{{ url_for('crear_cita') }}" class="btn btn-info btn-sm text-white">
-                + Nueva Cita
-            </a>
-            <a href="{{ url_for('crear_orden_trabajo') }}" class="btn btn-danger btn-sm">
-                + Nueva Orden de Trabajo
-            </a>
-        </div>
-    </div>
-</div>
-
 <!-- BUSCADOR GLOBAL -->
     <div class="card shadow-sm mb-4 border-0">
         <div class="card-body">
@@ -206,39 +186,6 @@
         </a>
     </div>
 
-
-    <!-- MOTOS REPRESADAS -->
-    <div class="col-lg-4 col-md-6" id="fm-card-motos-represadas">
-        <a href="{{ url_for('fm_motos_represadas') }}" class="text-decoration-none">
-            <div class="card bg-danger text-white shadow h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <small>Motos Represadas</small>
-                        <h5 class="fw-bold mb-1">Ver módulo</h5>
-                        <small>Órdenes en seguimiento</small>
-                    </div>
-                    <i class="fas fa-tools fa-3x"></i>
-                </div>
-            </div>
-        </a>
-    </div>
-
-    <!-- RECORDATORIOS WHATSAPP -->
-    <div class="col-lg-4 col-md-6" id="fm-card-recordatorios-whatsapp">
-        <a href="{{ url_for('fm_recordatorios_whatsapp') }}" class="text-decoration-none">
-            <div class="card bg-success text-white shadow h-100">
-                <div class="card-body d-flex justify-content-between align-items-center">
-                    <div>
-                        <small>Recordatorios WhatsApp</small>
-                        <h5 class="fw-bold mb-1">Abrir envío</h5>
-                        <small>Avisos a clientes</small>
-                    </div>
-                    <i class="fab fa-whatsapp fa-3x"></i>
-                </div>
-            </div>
-        </a>
-    </div>
-
 </div>
 
     <!-- Gráficas de Estado -->
@@ -373,7 +320,7 @@
                             <th>ID</th>
                             <th>Cliente</th>
                             <th>Servicio</th>
-                            <th>Técnico</th>
+                            <th>Mecánico</th>
                             <th>Estado</th>
                             <th>Fecha</th>
                             <th>Acciones</th>
@@ -381,18 +328,9 @@
                     </thead>
                     <tbody>
                         {% for orden in ordenes_trabajo %}
-<tr>
-    <td>#{{ orden.id }}</td>
-    <td>{{ orden.reserva_servicio.nombre_cliente if orden.reserva_servicio else 'Cliente' }}</td>
-    <td>{{ orden.reserva_servicio.tipo_servicio_rel.nombre if orden.reserva_servicio and orden.reserva_servicio.tipo_servicio_rel else '-' }}</td>
-    <td>{{ orden.mecanico.nombre_usuario if orden.mecanico else (orden.mecanico_nombre_historico or 'Sin asignar') }}</td>
-    <td><span class="badge bg-info text-dark">{{ orden.estado }}</span></td>
-    <td>{{ orden.fecha_inicio.strftime('%d/%m/%Y %H:%M') if orden.fecha_inicio else '-' }}</td>
-    <td>
-        <a href="{{ url_for('ver_orden_trabajo', orden_id=orden.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i></a>
-        <a href="{{ url_for('editar_orden_trabajo', orden_id=orden.id) }}" class="btn btn-sm btn-outline-secondary"><i class="fas fa-edit"></i></a>
-    </td>
-</tr>
+    <tr>
+        ...
+    </tr>
 {% else %}
     <tr>
         <td colspan="7" class="text-center">
@@ -608,7 +546,7 @@
                                 <option value="">Seleccionar rol</option>
                                 <option value="admin">Administrador</option>
                                 <option value="recepcionista">Recepcionista</option>
-                                <option value="mecanico">Técnico</option>
+                                <option value="mecanico">Mecánico</option>
                             </select>
                         </div>
                     </div>
@@ -641,7 +579,7 @@
                                 <span class="badge {% if usuario.rol == 'admin' %}bg-danger
                                                   {% elif usuario.rol == 'recepcionista' %}bg-success
                                                   {% else %}bg-info{% endif %}">
-                                    {% if usuario.rol == 'mecanico' %}Técnico{% else %}{{ usuario.rol|title }}{% endif %}
+                                    {{ usuario.rol|title }}
                                 </span>
                             </td>
                             <td>
@@ -664,6 +602,65 @@
         </div>
     </div>
 
+    <!-- Solicitudes de Repuestos -->
+    <div class="card mb-4">
+        <div class="card-header bg-dark text-white">
+            <h5 class="card-title mb-0"><i class="fas fa-tools"></i> Solicitudes de Repuestos</h5>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Orden</th>
+                            <th>Repuesto</th>
+                            <th>Cantidad</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for solicitud in solicitudes_repuestos %}
+                        <tr>
+                            <td class="fw-bold">#{{ solicitud.orden_trabajo_id }}</td>
+                            <td>{{ solicitud.repuesto.nombre }}</td>
+                            <td>{{ solicitud.cantidad }}</td>
+                            <td>
+                                <span class="badge
+                                    {% if solicitud.estado == 'Solicitado' %}
+                                        bg-warning text-dark
+                                    {% elif solicitud.estado == 'Aprobado' %}
+                                        bg-success
+                                    {% else %}
+                                        bg-danger
+                                    {% endif %}">
+                                    {{ solicitud.estado }}
+                                </span>
+                            </td>
+                            <td>
+                                {% if solicitud.estado == 'Solicitado' %}
+                                <form action="{{ url_for('aprobar_repuesto', solicitud_id=solicitud.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-success btn-sm fw-bold">Aprobar</button>
+                                </form>
+                                <form action="{{ url_for('rechazar_repuesto', solicitud_id=solicitud.id) }}" method="POST" style="display:inline;">
+                                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                                    <button class="btn btn-danger btn-sm fw-bold">Rechazar</button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% else %}
+                        <tr>
+                            <td colspan="5" class="text-center text-muted py-4">No hay solicitudes de repuestos registradas</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Otras Acciones -->
     <div class="card mb-4">
         <div class="card-header bg-danger text-white">
@@ -674,6 +671,14 @@
                 <i class="fas fa-boxes"></i> Gestionar Repuestos
             </a>
             <a href="{{ url_for('listar_servicios') }}" class="btn btn-outline-danger">
+                <i class="fas fa-wrench"></i> Gestionar Servicios
+            </a>
+            <a href="{{ url_for('crear_cita') }}" class="btn btn-dark">
+                <i class="fas fa-calendar-plus"></i> Agendar Cita
+            </a>
+            <a href="{{ url_for('crear_orden_trabajo') }}" class="btn btn-primary">
+                <i class="fas fa-clipboard-list"></i> Crear Orden de Trabajo
+            </a>
                 <i class="fas fa-wrench"></i> Gestionar Servicios
             </a>
         </div>
@@ -736,6 +741,8 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 {% endblock %}
+
+
 
 
 

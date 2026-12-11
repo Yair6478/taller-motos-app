@@ -41,7 +41,6 @@
             <div id="success-message" class="success-message"></div>
 
             <form id="usuario-form">
-                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                 <div class="mb-3">
                     <label for="nombre_completo" class="form-label">Nombre completo</label>
                     <input type="text" class="form-control" id="nombre_completo" name="nombre_completo" value="{{ usuario.nombre_completo or '' }}">
@@ -59,7 +58,7 @@
                     <select class="form-select" id="rol" name="rol" required>
                         <option value="admin" {% if usuario.rol == 'admin' %}selected{% endif %}>Administrador</option>
                         <option value="recepcionista" {% if usuario.rol == 'recepcionista' %}selected{% endif %}>Recepcionista</option>
-                        <option value="mecanico" {% if usuario.rol == 'mecanico' %}selected{% endif %}>Técnico</option>
+                        <option value="mecanico" {% if usuario.rol == 'mecanico' %}selected{% endif %}>Mecánico</option>
                         <option value="cliente" {% if usuario.rol == 'cliente' %}selected{% endif %}>Cliente</option>
                     </select>
                 </div>
@@ -86,13 +85,7 @@
                     body: formData
                 });
                 
-                const rawText = await response.text();
-                let data = {};
-                try {
-                    data = JSON.parse(rawText);
-                } catch (_) {
-                    throw new Error(rawText.slice(0, 180) || HTTP );
-                }
+                const data = await response.json();
                 
                 if (response.ok) {
                     errorMessage.style.display = 'none';
@@ -109,7 +102,7 @@
                 }
             } catch (error) {
                 successMessage.style.display = 'none';
-                errorMessage.textContent = error.message || 'Error al procesar la solicitud';
+                errorMessage.textContent = 'Error al procesar la solicitud';
                 errorMessage.style.display = 'block';
             }
         });

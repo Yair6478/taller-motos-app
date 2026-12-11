@@ -121,7 +121,7 @@
                         <tr>
                             <th>Fecha</th>
                             <th>Motocicleta</th>
-                            <th>Técnico</th>
+                            <th>Mecánico</th>
                             <th>Estado</th>
                             <th>Servicios</th>
                             <th>Acciones</th>
@@ -132,7 +132,7 @@
                         <tr>
                             <td>{{ orden.fecha_inicio.strftime('%Y-%m-%d') }}</td>
                             <td>{{ orden.reserva_servicio.motocicleta.placa }}</td>
-                            <td>{{ orden.tecnico.nombre_usuario }}</td>
+                            <td>{{ orden.mecanico.nombre_usuario }}</td>
                             <td>
                                 <span class="badge bg-{{ 'success' if orden.estado == 'Finalizada' 
                                                     else 'warning' if orden.estado == 'En Proceso' 

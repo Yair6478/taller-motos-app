@@ -32,11 +32,11 @@
 
                 <!-- Selección de Mecánico -->
                 <div class="mb-3">
-                    <label for="mecanico_id" class="form-label">Asignar Técnico</label>
+                    <label for="mecanico_id" class="form-label">Asignar Mecánico</label>
                     <select class="form-select" id="mecanico_id" name="mecanico_id" required>
-                        <option value="">Seleccione un técnico...</option>
-                        {% for tecnico in mecanicos %}
-                        <option value="{{ tecnico.id }}">{{ tecnico.nombre_completo or tecnico.nombre_usuario }}</option>
+                        <option value="">Seleccione un mecánico...</option>
+                        {% for mecanico in mecanicos %}
+                        <option value="{{ mecanico.id }}">{{ mecanico.nombre_usuario }}</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -74,57 +74,6 @@
         </div>
     </div>
 
-</div>
-
-<!-- Costo Aproximado y Abono del Cliente -->
-<div class="row mb-3">
-    <div class="col-md-4">
-        <label for="costo_estimado" class="form-label">
-            Costo aproximado del servicio
-        </label>
-        <div class="input-group">
-            <span class="input-group-text">$</span>
-            <input type="number"
-                   step="0.01"
-                   min="0"
-                   class="form-control"
-                   id="costo_estimado"
-                   name="costo_estimado"
-                   value="0.00"
-                   placeholder="0.00">
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <label for="abono" class="form-label">
-            Abono inicial del cliente
-        </label>
-        <div class="input-group">
-            <span class="input-group-text">$</span>
-            <input type="number"
-                   step="0.01"
-                   min="0"
-                   class="form-control"
-                   id="abono"
-                   name="abono"
-                   value="0.00"
-                   placeholder="0.00">
-        </div>
-    </div>
-
-    <div class="col-md-4">
-        <label for="saldo_estimado" class="form-label">
-            Saldo aproximado pendiente
-        </label>
-        <div class="input-group">
-            <span class="input-group-text">$</span>
-            <input type="text"
-                   class="form-control"
-                   id="saldo_estimado"
-                   value="0.00"
-                   readonly>
-        </div>
-    </div>
 </div>
 
 <!-- Diagnóstico Inicial -->
@@ -196,24 +145,6 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 
-
-    const inputCosto = document.getElementById('costo_estimado');
-    const inputAbono = document.getElementById('abono');
-    const inputSaldo = document.getElementById('saldo_estimado');
-
-    function actualizarSaldoEstimado() {
-        if (!inputCosto || !inputAbono || !inputSaldo) return;
-        const costoNum = parseFloat(inputCosto.value);
-        const abonoNum = parseFloat(inputAbono.value);
-        const costoCents = Number.isFinite(costoNum) && costoNum > 0 ? Math.round(costoNum * 100) : 0;
-        const abonoCents = Number.isFinite(abonoNum) && abonoNum > 0 ? Math.round(abonoNum * 100) : 0;
-        const saldoCents = Math.max(0, costoCents - abonoCents);
-        inputSaldo.value = (saldoCents / 100).toFixed(2);
-    }
-
-    if (inputCosto) inputCosto.addEventListener('input', actualizarSaldoEstimado);
-    if (inputAbono) inputAbono.addEventListener('input', actualizarSaldoEstimado);
-    actualizarSaldoEstimado();
 });
 </script>
 {% endblock %}

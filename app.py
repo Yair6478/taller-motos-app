@@ -1,5 +1,5 @@
-from collections import defaultdict
-from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash, abort
+﻿from collections import defaultdict
+from flask import Flask, render_template, request, redirect, url_for, session, jsonify, flash
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager, UserMixin, login_user, login_required, logout_user, current_user
 from datetime import datetime, timezone
@@ -31,13 +31,6 @@ def roles_required(*roles):
             # Convertimos todo a minúsculas para evitar problemas de capitalización
             user_role = current_user.rol.lower() if current_user.rol else ""
             allowed_roles = [r.lower() for r in roles]
-            if 'admin' in allowed_roles and 'administrador' not in allowed_roles:
-                allowed_roles.append('administrador')
-            elif 'administrador' in allowed_roles and 'admin' not in allowed_roles:
-                allowed_roles.append('admin')
-
-            if user_role in ("admin", "administrador"):
-                return f(*args, **kwargs)
 
             if user_role not in allowed_roles:
                 flash('No tienes permisos para acceder a esta página', 'danger')
@@ -58,28 +51,11 @@ db_host = os.getenv("DB_HOST", "localhost")
 db_port = os.getenv("DB_PORT", "5432")
 db_name = os.getenv("DB_NAME", "taller_motos")
 
-database_url = os.getenv("DATABASE_URL", "").strip()
-if database_url.startswith("postgres://"):
-    database_url = database_url.replace("postgres://", "postgresql://", 1)
-
-if database_url:
-    app.config["SQLALCHEMY_DATABASE_URI"] = database_url
-else:
-    app.config["SQLALCHEMY_DATABASE_URI"] = (
-        f"postgresql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
-    )
-
-app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
-app.config["SECRET_KEY"] = os.getenv("SECRET_KEY") or "dev-secret-change-in-prod"
-
-is_https = (
-    os.getenv("HTTPS_ENABLED", "").strip().lower() in ("1", "true", "yes")
-    or os.getenv("FLASK_ENV", "").strip().lower() == "production"
+app.config["SQLALCHEMY_DATABASE_URI"] = (
+    f"postgresql://{db_user}:{db_password}@{db_host}:{db_port}/{db_name}"
 )
-if is_https:
-    app.config["SESSION_COOKIE_SECURE"] = True
-    app.config["SESSION_COOKIE_HTTPONLY"] = True
-    app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY")
 
 
 # ==========================================
@@ -405,6 +381,9 @@ def marcar_notificacion_leida(notificacion_id):
         )
 
     if notificacion_id.startswith('cita_'):
+        if current_user.rol.lower() == 'admin':
+            return redirect(url_for('admin_panel'))
+
         return redirect(
             url_for('panel_recepcionista')
         )
@@ -610,8 +589,6 @@ class OrdenTrabajo(db.Model):
     mecanico_id = db.Column(db.Integer, db.ForeignKey('usuarios.id'), nullable=True)
     mecanico_nombre_historico = db.Column(db.String(120))
     diagnostico = db.Column(db.Text)
-    costo_estimado = db.Column(db.Numeric(10, 2), default=Decimal('0.00'))
-    abono = db.Column(db.Numeric(10, 2), default=Decimal('0.00'))
     estado = db.Column(db.String(50), default='Pendiente')
     fecha_inicio = db.Column(db.DateTime, default=datetime.utcnow)
     fecha_fin = db.Column(db.DateTime)
@@ -759,6 +736,7 @@ class MotoForm(FlaskForm):
     marca = StringField('Marca', validators=[DataRequired()])
     modelo = StringField('Modelo', validators=[DataRequired()])
     placa = StringField('Placa', validators=[DataRequired()])
+    numero_motor = StringField('Número de Motor', validators=[DataRequired()])
 
     kilometraje_actual = IntegerField(
         'Kilometraje Actual',
@@ -859,15 +837,6 @@ def init_db():
         try:
             print("Inicializando la base de datos...")
             db.create_all()
-            from sqlalchemy import inspect, text as sa_text
-            inspector = inspect(db.engine)
-            if inspector.has_table("ordenes_trabajo"):
-                cols = {c["name"] for c in inspector.get_columns("ordenes_trabajo")}
-                if "costo_estimado" not in cols:
-                    db.session.execute(sa_text("ALTER TABLE ordenes_trabajo ADD COLUMN costo_estimado NUMERIC(10, 2) DEFAULT 0.00"))
-                if "abono" not in cols:
-                    db.session.execute(sa_text("ALTER TABLE ordenes_trabajo ADD COLUMN abono NUMERIC(10, 2) DEFAULT 0.00"))
-                db.session.commit()
             print("Creando usuarios iniciales...")
 
             if not Usuario.query.filter_by(nombre_usuario='admin').first():
@@ -892,7 +861,7 @@ def init_db():
                 )
                 mecanico.set_password('mecanico123')
                 db.session.add(mecanico)
-                print("Usuario técnico creado")
+                print("Usuario mecánico creado")
 
             db.session.commit()
 
@@ -976,17 +945,17 @@ def index():
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
-        nombre_usuario = (request.form.get('nombre_usuario') or '').strip()
-        password = request.form.get('password') or ''
+        nombre_usuario = request.form.get('nombre_usuario')
+        password = request.form.get('password')
         
-        print(f"Intento de login - Usuario: {nombre_usuario!r}")
+        print(f"Intento de login - Usuario: {nombre_usuario}")
         user = Usuario.query.filter_by(nombre_usuario=nombre_usuario).first()
         
         if user and user.id != 3 and user.check_password(password):
             login_user(user)
             print(f"Login exitoso - Usuario: {nombre_usuario}, Rol: {user.rol}")
             
-            if user.rol and user.rol.lower() in ('admin', 'administrador'):
+            if user.rol.lower() == 'admin':
                 return redirect(url_for('admin_panel'))
             elif user.rol.lower() == 'recepcionista':
                 return redirect(url_for('panel_recepcionista'))
@@ -1698,10 +1667,8 @@ def crear_orden_trabajo():
             ReservaServicio.fecha_hora
         ).all()
 
-        from sqlalchemy import func
-        mecanicos = Usuario.query.filter(
-            func.lower(Usuario.rol).in_(['mecanico', 'tecnico', 'mec?nico', 't?cnico']),
-            Usuario.nombre_usuario != 'mecanico'
+        mecanicos = Usuario.query.filter_by(
+            rol='mecanico'
         ).all()
 
         return render_template(
@@ -1762,7 +1729,7 @@ def crear_orden_trabajo():
 
         if not mecanico:
             flash(
-                'El técnico seleccionado no existe',
+                'El mecánico seleccionado no existe',
                 'danger'
             )
 
@@ -1783,46 +1750,11 @@ def crear_orden_trabajo():
         # CREAR ORDEN DE TRABAJO
         # ==========================================
 
-        def _parse_monto_2dec(raw_val, default=Decimal("0.00")):
-            if raw_val is None or str(raw_val).strip() == "":
-                return default.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-            limpio = str(raw_val).strip().replace(",", ".")
-            monto = Decimal(limpio)
-            if not monto.is_finite():
-                raise InvalidOperation("Monto no finito")
-            return monto.quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-        try:
-            costo_estimado_val = _parse_monto_2dec(request.form.get("costo_estimado"))
-            abono_val = _parse_monto_2dec(request.form.get("abono"))
-        except InvalidOperation:
-            flash(
-                "El costo aproximado y el abono deben ser valores numéricos válidos.",
-                "danger"
-            )
-            return redirect(url_for("crear_orden_trabajo"))
-
-        if costo_estimado_val < Decimal("0.00") or abono_val < Decimal("0.00"):
-            flash(
-                "El costo aproximado y el abono no pueden ser negativos.",
-                "danger"
-            )
-            return redirect(url_for("crear_orden_trabajo"))
-
-        if costo_estimado_val > Decimal("0.00") and abono_val > costo_estimado_val:
-            flash(
-                "El abono no puede superar el costo aproximado.",
-                "danger"
-            )
-            return redirect(url_for("crear_orden_trabajo"))
-
         nueva_orden = OrdenTrabajo(
             reserva_servicio_id=reserva.id,
             mecanico_id=mecanico.id,
             diagnostico=diagnostico,
-            estado='Pendiente',
-            costo_estimado=costo_estimado_val,
-            abono=abono_val
+            estado='Pendiente'
         )
 
         reserva.estado = 'En Proceso'
@@ -1853,6 +1785,9 @@ def crear_orden_trabajo():
             'Orden de trabajo creada exitosamente',
             'success'
         )
+
+        if current_user.rol.lower() == 'admin':
+            return redirect(url_for('admin_panel'))
 
         return redirect(
             url_for('panel_recepcionista')
@@ -2537,24 +2472,18 @@ def registrar_moto(cliente_id):
     
     if form.validate_on_submit():
         try:
-            placa_limpia = (form.placa.data or '').strip().upper()
-            if Motocicleta.query.filter_by(placa=placa_limpia).first():
-                flash(f'La placa {placa_limpia} ya está registrada.', 'warning')
-                return render_template('registrar_moto.html', form=form, cliente=cliente)
-
-            km_inicial = int(form.kilometraje_actual.data or 0)
             nueva_moto = Motocicleta(
-                marca=(form.marca.data or '').strip(),
-                modelo=(form.modelo.data or '').strip(),
-                placa=placa_limpia,
-                numero_motor='',
+                marca=form.marca.data,
+                modelo=form.modelo.data,
+                placa=form.placa.data,
+                numero_motor=form.numero_motor.data,
                 cliente_id=cliente.id
             )
             db.session.add(nueva_moto)
 
             historial_inicial = HistorialKilometraje(
                 motocicleta=nueva_moto,
-                kilometraje=km_inicial,
+                kilometraje=0,
                 motivo='Registro inicial'
             )
             db.session.add(historial_inicial)
@@ -2696,7 +2625,7 @@ def agendar_cita_publica():
                         marca=form.marca_moto.data,
                         modelo=form.modelo_moto.data,
                         placa=form.placa.data,
-                        numero_motor=(form.numero_motor.data if hasattr(form, 'numero_motor') and form.numero_motor.data else ''),
+                        numero_motor=form.numero_motor.data,
                         cliente_id=cliente.id
                     )
                     db.session.add(moto)
@@ -3026,8 +2955,7 @@ def agregar_servicio_adicional(orden_id):
 
     except Exception as e:
         db.session.rollback()
-        app.logger.exception("Error al actualizar usuario %s", usuario_id)
-        return jsonify({'error': str(e) or 'Error al actualizar el usuario.'}), 500
+        return jsonify({'error': str(e)}), 500
 
 @app.route('/eliminar_servicio_adicional/<int:orden_id>/<int:servicio_id>', methods=['POST'])
 @login_required
@@ -3150,8 +3078,7 @@ def agregar_usuario():
 
     except Exception as e:
         db.session.rollback()
-        app.logger.exception('Error al actualizar usuario %s', usuario_id)
-        return jsonify({'error': str(e) or 'Error al actualizar el usuario.'}), 500
+        return jsonify({'error': str(e)}), 500
 
         
 
@@ -3269,57 +3196,31 @@ def editar_cliente(cliente_id):
             cliente.email = data['email']
             cliente.telefono = data['telefono']
             
-            motos_enviadas = data.get('motocicletas') or []
-            ids_mantenidos = {m.get('id') for m in motos_enviadas if m.get('id')}
-
-            with db.session.no_autoflush:
-                for moto_actual in list(cliente.motocicletas):
-                    if moto_actual.id not in ids_mantenidos:
-                        HistorialKilometraje.query.filter_by(motocicleta_id=moto_actual.id).delete(synchronize_session=False)
-                        db.session.delete(moto_actual)
-
-            for moto_data in motos_enviadas:
-                placa_limpia = (moto_data.get('placa') or '').strip().upper()
-                if not placa_limpia:
-                    db.session.rollback()
-                    return jsonify({'status': 'error', 'message': 'La placa de la motocicleta es obligatoria.'})
-
+            for moto_data in data['motocicletas']:
                 if moto_data.get('id'):
-                    moto = Motocicleta.query.filter_by(id=moto_data['id'], cliente_id=cliente.id).first()
+                    moto = Motocicleta.query.get(moto_data['id'])
                     if moto:
-                        duplicada = Motocicleta.query.filter(
-                            Motocicleta.placa == placa_limpia,
-                            Motocicleta.id != moto.id
-                        ).first()
-                        if duplicada:
-                            db.session.rollback()
-                            return jsonify({'status': 'error', 'message': f'La placa {placa_limpia} ya está registrada.'})
-
-                        moto.marca = (moto_data.get('marca') or '').strip()
-                        moto.modelo = (moto_data.get('modelo') or '').strip()
-                        moto.placa = placa_limpia
-                        moto.numero_motor = (moto_data.get('numero_motor') or '').strip()
+                        moto.marca = moto_data['marca']
+                        moto.modelo = moto_data['modelo']
+                        moto.placa = moto_data['placa']
+                        moto.numero_motor = moto_data['numero_motor']
                 else:
-                    if Motocicleta.query.filter_by(placa=placa_limpia).first():
-                        db.session.rollback()
-                        return jsonify({'status': 'error', 'message': f'La placa {placa_limpia} ya está registrada.'})
-
                     nueva_moto = Motocicleta(
-                        marca=(moto_data.get('marca') or '').strip(),
-                        modelo=(moto_data.get('modelo') or '').strip(),
-                        placa=placa_limpia,
-                        numero_motor=(moto_data.get('numero_motor') or '').strip(),
+                        marca=moto_data['marca'],
+                        modelo=moto_data['modelo'],
+                        placa=moto_data['placa'],
+                        numero_motor=moto_data['numero_motor'],
                         cliente_id=cliente.id
                     )
                     db.session.add(nueva_moto)
 
                     historial_inicial = HistorialKilometraje(
-                        motocicleta=nueva_moto,
-                        kilometraje=0,
-                        motivo='Registro inicial'
-                    )
-                    db.session.add(historial_inicial)
-
+    motocicleta=nueva_moto,
+    kilometraje=0,
+    motivo='Registro inicial'
+)
+                db.session.add(historial_inicial)
+            
             db.session.commit()
             return jsonify({'status': 'success'})
             
@@ -3431,7 +3332,7 @@ def eliminar_repuesto(solicitud_id):
         flash('No se pueden eliminar repuestos de una orden finalizada.', 'warning')
         return redirect(url_for('ver_orden_trabajo', orden_id=solicitud.orden_trabajo_id))
     
-    # Si el usuario actual es un técnico, aplicamos restricciones de seguridad lógica
+    # Si el usuario actual es un mecánico, aplicamos restricciones de seguridad lógica
     if current_user.rol.lower() == 'mecanico':
         if solicitud.estado != 'Solicitado':
             flash('Solo puedes eliminar solicitudes de repuestos que estén pendientes ("Solicitado").', 'warning')
@@ -3481,7 +3382,7 @@ def eliminar_solicitud_repuesto(solicitud_id):
         flash('No se pueden eliminar repuestos de una orden finalizada.', 'warning')
         return redirect(url_for('ver_orden_trabajo', orden_id=solicitud.orden_trabajo_id))
 
-    # Si el usuario actual es un técnico, aplicamos restricciones de seguridad lógica
+    # Si el usuario actual es un mecánico, aplicamos restricciones de seguridad lógica
     if current_user.rol.lower() == 'mecanico':
         if solicitud.estado != 'Solicitado':
             flash('Solo se pueden eliminar solicitudes pendientes.', 'warning')
@@ -4216,267 +4117,10 @@ def importar_repuestos():
     
     return redirect(url_for('catalogo_precios'))
 
-# === INICIO CAMBIOS FAMILIA MOTERA (6 REQUERIMIENTOS) ===
-from decimal import Decimal, ROUND_HALF_UP
-from datetime import timedelta
-from urllib.parse import quote
-from werkzeug.security import generate_password_hash
-
-CAPACIDAD_SIMULTANEA_TALLER = 3
-DIAS_MOTO_REPRESADA = 30
-ADMIN_WHATSAPP_NUMERO = "573000000000"  # Reemplazar por el numero del administrador
-
-
-def _fm_money(valor):
-    return Decimal(str(valor or "0")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-
-
-def _fm_cupo_disponible(inicio_dt, duracion_min=60, excluir_reserva_id=None):
-    fin_dt = inicio_dt + timedelta(minutes=int(duracion_min or 60))
-    query = ReservaServicio.query.filter(
-        ReservaServicio.estado.in_(["pendiente", "confirmada", "reagendada"])
-    )
-    if excluir_reserva_id:
-        query = query.filter(ReservaServicio.id != excluir_reserva_id)
-
-    cruces = 0
-    for c in query.all():
-        c_inicio = getattr(c, "fecha_hora", None) or getattr(c, "fecha", None)
-        if not c_inicio:
-            continue
-        c_fin = c_inicio + timedelta(minutes=int(getattr(c, "duracion_min", 60) or 60))
-        if inicio_dt < c_fin and fin_dt > c_inicio:
-            cruces += 1
-    return cruces < CAPACIDAD_SIMULTANEA_TALLER
-
-
-def _fm_links_whatsapp(orden):
-    moto = getattr(orden, "motocicleta", None)
-    cliente = getattr(moto, "cliente", None) if moto else None
-    tel_raw = "".join(ch for ch in str(getattr(cliente, "telefono", "") or "") if ch.isdigit())
-    if tel_raw and not tel_raw.startswith("57"):
-        tel_raw = f"57{tel_raw}"
-
-    detalles = []
-    fecha_aceite = getattr(orden, "proximo_cambio_aceite_fecha", None)
-    km_aceite = getattr(orden, "proximo_cambio_aceite_km", None)
-    rep_sug = getattr(orden, "proxima_reparacion_sugerida", None)
-    if fecha_aceite:
-        detalles.append(f"cambio de aceite ({fecha_aceite.strftime('%d/%m/%Y')})")
-    if km_aceite:
-        detalles.append(f"cambio de aceite a los {km_aceite} km")
-    if rep_sug:
-        detalles.append(f"reparacion/revision: {rep_sug}")
-    resumen = ", ".join(detalles) if detalles else "mantenimiento programado por criterio tecnico"
-
-    nombre_cli = getattr(cliente, "nombre", "Cliente")
-    placa_moto = getattr(moto, "placa", "N/A")
-    msg_cli = (
-        f"Hola {nombre_cli}, te escribimos de Familia Motera. "
-        f"Tu motocicleta placa {placa_moto} tiene registrado: {resumen}."
-    )
-    msg_adm = (
-        f"Recordatorio Familia Motera | Cliente: {nombre_cli} ({getattr(cliente, 'telefono', 'Sin tel')}) | "
-        f"Moto: {placa_moto} | Pendiente: {resumen}"
-    )
-    return {
-        "url_cliente": f"https://wa.me/{tel_raw}?text={quote(msg_cli)}" if tel_raw else "#",
-        "url_admin": f"https://wa.me/{ADMIN_WHATSAPP_NUMERO}?text={quote(msg_adm)}"
-    }
-
-
-@app.route("/fm/orden/<int:orden_id>/criterio-tecnico", methods=["POST"])
-@login_required
-def fm_guardar_criterio_tecnico(orden_id):
-    if getattr(current_user, "rol", None) not in ("mecanicos", "mecanico", "administrador"):
-        abort(403)
-    orden = OrdenTrabajo.query.get_or_404(orden_id)
-    km_val = request.form.get("proximo_cambio_aceite_km", "").strip()
-    fecha_val = request.form.get("proximo_cambio_aceite_fecha", "").strip()
-    rep_val = request.form.get("proxima_reparacion_sugerida", "").strip()
-
-    orden.proximo_cambio_aceite_km = int(km_val) if km_val else None
-    orden.proximo_cambio_aceite_fecha = datetime.strptime(fecha_val, "%Y-%m-%d").date() if fecha_val else None
-    orden.proxima_reparacion_sugerida = rep_val or None
-    if hasattr(orden, "recordatorio_enviado"):
-        orden.recordatorio_enviado = False
-
-    db.session.commit()
-    flash("Criterio tecnico guardado sin calculo automatico del sistema.", "success")
-    return redirect(request.referrer or url_for("index"))
-
-
-@app.route("/fm/citas/<int:cita_id>/gestionar", methods=["POST"])
-@login_required
-def fm_gestionar_cita(cita_id):
-    rol_actual = str(getattr(current_user, "rol", "") or "").strip().lower()
-    if rol_actual not in ("admin", "administrador", "recepcionista"):
-        abort(403)
-    cita = ReservaServicio.query.get_or_404(cita_id)
-    accion = (request.form.get("accion") or "").strip().lower()
-    campo_fecha = "fecha_hora" if hasattr(cita, "fecha_hora") else "fecha"
-    fecha_actual = getattr(cita, campo_fecha)
-    duracion = int(getattr(cita, "duracion_min", 60) or 60)
-
-    if accion == "confirmar":
-        if not _fm_cupo_disponible(fecha_actual, duracion, excluir_reserva_id=cita.id):
-            flash("No hay agenda disponible en ese horario para confirmar.", "danger")
-            return redirect(request.referrer or url_for("index"))
-        cita.estado = "confirmada"
-    elif accion == "reagendar":
-        nueva_str = (request.form.get("nueva_fecha_hora") or "").strip()
-        if not nueva_str:
-            flash("Debes indicar la nueva fecha y hora.", "warning")
-            return redirect(request.referrer or url_for("index"))
-        nueva_dt = datetime.strptime(nueva_str, "%Y-%m-%dT%H:%M")
-        if not _fm_cupo_disponible(nueva_dt, duracion, excluir_reserva_id=cita.id):
-            flash("El horario elegido no tiene cupo disponible en la agenda.", "danger")
-            return redirect(request.referrer or url_for("index"))
-        setattr(cita, campo_fecha, nueva_dt)
-        cita.estado = "reagendada"
-    elif accion == "cancelar":
-        cita.estado = "cancelada"
-        if hasattr(cita, "motivo_cancelacion"):
-            cita.motivo_cancelacion = (request.form.get("motivo_cancelacion") or "").strip() or None
-    else:
-        flash("Accion de cita no valida.", "warning")
-        return redirect(request.referrer or url_for("index"))
-
-    db.session.commit()
-    flash(f"Cita actualizada a estado: {cita.estado}.", "success")
-    return redirect(request.referrer or url_for("index"))
-
-
-@app.route("/fm/motos-represadas")
-@login_required
-def fm_motos_represadas():
-    rol_actual = str(getattr(current_user, "rol", "") or "").strip().lower()
-    if rol_actual not in ("admin", "administrador", "recepcionista", "mecanicos", "mecanico"):
-        abort(403)
-    limite = datetime.now() - timedelta(days=DIAS_MOTO_REPRESADA)
-    campo_fecha = (
-        OrdenTrabajo.fecha_inicio
-        if hasattr(OrdenTrabajo, "fecha_inicio")
-        else getattr(OrdenTrabajo, "fecha_ingreso", None)
-    )
-    filtros = [
-        OrdenTrabajo.estado.notin_(["completada", "entregada", "cancelada", "finalizada"]),
-    ]
-    if campo_fecha is not None:
-        filtros.append(campo_fecha.isnot(None))
-        filtros.append(campo_fecha < limite)
-    ordenes = OrdenTrabajo.query.filter(*filtros).all()
-    items = [{"orden": o, "wa": _fm_links_whatsapp(o)} for o in ordenes]
-    return render_template("fm_motos_represadas.html", items=items, dias_limite=DIAS_MOTO_REPRESADA)
-
-
-@app.route("/fm/citas/crear-con-avance", methods=["POST"])
-@login_required
-def fm_crear_cita_con_avance():
-    rol_actual = str(getattr(current_user, "rol", "") or "").strip().lower()
-    if rol_actual not in ("admin", "administrador", "recepcionista"):
-        abort(403)
-    cliente_id = int(request.form["cliente_id"])
-    motocicleta_id = int(request.form["motocicleta_id"])
-    fecha_dt = datetime.strptime(request.form["fecha_hora"], "%Y-%m-%dT%H:%M")
-    duracion_min = int(request.form.get("duracion_min") or 60)
-    valor_est = _fm_money(request.form.get("valor_estimado"))
-    avance = _fm_money(request.form.get("monto_avance"))
-    metodo_pago = (request.form.get("metodo_pago_avance") or "").strip() or None
-
-    if not _fm_cupo_disponible(fecha_dt, duracion_min):
-        flash("No hay cupo disponible en la agenda para esa fecha y hora.", "danger")
-        return redirect(request.referrer or url_for("index"))
-    if valor_est > 0 and avance > valor_est:
-        flash("El avance no puede ser mayor al costo aproximado.", "danger")
-        return redirect(request.referrer or url_for("index"))
-
-    kwargs = {
-        "cliente_id": cliente_id,
-        "motocicleta_id": motocicleta_id,
-        "estado": "confirmada",
-    }
-    if hasattr(ReservaServicio, "fecha_hora"):
-        kwargs["fecha_hora"] = fecha_dt
-    elif hasattr(ReservaServicio, "fecha"):
-        kwargs["fecha"] = fecha_dt
-    if hasattr(ReservaServicio, "duracion_min"):
-        kwargs["duracion_min"] = duracion_min
-    if hasattr(ReservaServicio, "valor_estimado"):
-        kwargs["valor_estimado"] = valor_est
-    if hasattr(ReservaServicio, "monto_avance"):
-        kwargs["monto_avance"] = avance
-    if hasattr(ReservaServicio, "metodo_pago_avance"):
-        kwargs["metodo_pago_avance"] = metodo_pago
-
-    nueva = ReservaServicio(**kwargs)
-    db.session.add(nueva)
-    db.session.commit()
-    flash("Cita creada con registro de avance correctamente.", "success")
-    return redirect(request.referrer or url_for("index"))
-
-
-@app.route("/fm/recordatorios-whatsapp")
-@login_required
-def fm_recordatorios_whatsapp():
-    rol_actual = str(getattr(current_user, "rol", "") or "").strip().lower()
-    if rol_actual not in ("admin", "administrador", "recepcionista"):
-        abort(403)
-    ordenes = OrdenTrabajo.query.all()
-    pendientes = []
-    for o in ordenes:
-        if (
-            getattr(o, "proximo_cambio_aceite_km", None)
-            or getattr(o, "proximo_cambio_aceite_fecha", None)
-            or getattr(o, "proxima_reparacion_sugerida", None)
-        ):
-            pendientes.append({"orden": o, "wa": _fm_links_whatsapp(o)})
-    return render_template("fm_recordatorios_wa.html", pendientes=pendientes)
-
-
-@app.route("/fm/usuarios/crear-admin", methods=["POST"])
-@login_required
-def fm_crear_segundo_admin():
-    rol_actual = str(getattr(current_user, "rol", "") or "").strip().lower()
-    if rol_actual not in ("admin", "administrador"):
-        abort(403)
-    nombre_completo = (request.form.get("nombre_completo") or request.form.get("nombre") or "").strip()
-    nombre_usuario = (request.form.get("nombre_usuario") or request.form.get("username") or "").strip()
-    password = request.form.get("password") or ""
-    rol_nuevo = str(request.form.get("rol") or "administrador").strip().lower()
-    if rol_nuevo not in ("admin", "administrador"):
-        rol_nuevo = "administrador"
-    if not (nombre_completo and nombre_usuario and password):
-        flash("Completa nombre completo, usuario y contraseña para el nuevo administrador.", "warning")
-        return redirect(request.referrer or url_for("index"))
-    if Usuario.query.filter_by(nombre_usuario=nombre_usuario).first():
-        flash("Ese nombre de usuario ya existe.", "danger")
-        return redirect(request.referrer or url_for("index"))
-
-    u_kwargs = {
-        "nombre_completo": nombre_completo,
-        "nombre_usuario": nombre_usuario,
-        "rol": rol_nuevo,
-    }
-    if hasattr(Usuario, "password_hash"):
-        u_kwargs["password_hash"] = generate_password_hash(password)
-    elif hasattr(Usuario, "password"):
-        u_kwargs["password"] = generate_password_hash(password)
-    if hasattr(Usuario, "activo"):
-        u_kwargs["activo"] = True
-
-    db.session.add(Usuario(**u_kwargs))
-    db.session.commit()
-    flash("Nuevo usuario administrador creado correctamente.", "success")
-    return redirect(request.referrer or url_for("index"))
-# === FIN CAMBIOS FAMILIA MOTERA (6 REQUERIMIENTOS) ===
-
-
-
 if __name__ == '__main__':
     try:
         init_db()
-        app.run(host='0.0.0.0', port=5000, debug=os.getenv('FLASK_DEBUG', 'false').strip().lower() in ('1', 'true', 'yes'))
+        app.run(host='0.0.0.0', port=5000, debug=True)
     except Exception as e:
         print("ERROR COMPLETO:")
         traceback.print_exc()
@@ -4500,15 +4144,3 @@ if __name__ == '__main__':
 
 
 
-from flask import make_response, send_from_directory
-
-@app.route("/service-worker.js")
-def service_worker():
-    response = make_response(send_from_directory("static", "service-worker.js"))
-    response.headers["Content-Type"] = "application/javascript"
-    response.headers["Service-Worker-Allowed"] = "/"
-    return response
-
-@app.route("/favicon.ico")
-def favicon():
-    return send_from_directory("static/icons", "icon-192.png", mimetype="image/png")

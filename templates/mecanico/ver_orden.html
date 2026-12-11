@@ -1,21 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Orden de Trabajo #{{ orden.id }}
-<div class="card mb-3">
-    <div class="card-header">
-        <strong>Resumen Financiero de la Orden</strong>
-    </div>
-    <div class="card-body">
-        {% set costo_est = (orden.costo_estimado or 0) %}
-        {% set abono_cli = (orden.abono or 0) %}
-        {% set saldo_pend = (costo_est - abono_cli) if (costo_est - abono_cli) > 0 else 0 %}
-        <p class="mb-1"><strong>Costo aproximado:</strong> ${{ "%.2f"|format(costo_est|float) }}</p>
-        <p class="mb-1"><strong>Abono registrado:</strong> ${{ "%.2f"|format(abono_cli|float) }}</p>
-        <p class="mb-0"><strong>Saldo pendiente estimado:</strong> ${{ "%.2f"|format(saldo_pend|float) }}</p>
-    </div>
-</div>
-
-{% endblock %}
+{% block title %}Orden de Trabajo #{{ orden.id }}{% endblock %}
 
 {% block content %}
 

@@ -37,9 +37,6 @@
                     <td>{{ cliente.email or '-' }}</td>
                     <td>{{ cliente.telefono or '-' }}</td>
                     <td>
-                        <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}" class="btn btn-sm btn-warning">
-                            <i class="fas fa-edit"></i> Editar
-                        </a>
                         <a href="{{ url_for('registrar_moto', cliente_id=cliente.id) }}" class="btn btn-sm btn-info">
                             <i class="fas fa-motorcycle"></i> Registrar Moto
                         </a>

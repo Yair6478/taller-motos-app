@@ -43,7 +43,7 @@
                     <h4 class="border-bottom pb-2">Detalles de la Orden</h4>
                     <div class="row">
                         <div class="col-md-6">
-                            <p><strong>Técnico Asignado:</strong> {{ orden.tecnico.nombre_usuario }}</p>
+                            <p><strong>Mecánico Asignado:</strong> {{ orden.mecanico.nombre_usuario }}</p>
                             <p><strong>Fecha de Inicio:</strong> {{ orden.fecha_inicio.strftime('%d/%m/%Y %H:%M') if orden.fecha_inicio else 'No iniciada' }}</p>
                             <p><strong>Fecha de Finalización:</strong> {{ orden.fecha_fin.strftime('%d/%m/%Y %H:%M') if orden.fecha_fin else 'En proceso' }}</p>
                         </div>
