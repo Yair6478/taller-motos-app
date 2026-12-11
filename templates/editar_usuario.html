@@ -107,12 +107,12 @@
                     }, 1500);
                 } else {
                     successMessage.style.display = 'none';
-                    errorMessage.textContent = data.error;
+                    errorMessage.textContent = data.error || ('Error HTTP ' + response.status);
                     errorMessage.style.display = 'block';
                 }
             } catch (error) {
                 successMessage.style.display = 'none';
-                errorMessage.textContent = 'Error al procesar la solicitud';
+                errorMessage.textContent = (error && error.message) ? error.message : 'Error al procesar la solicitud';
                 errorMessage.style.display = 'block';
             }
         });
