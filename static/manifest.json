@@ -1,22 +1,20 @@
-﻿{
-  "name": "Familia Motera - Gestión del Taller",
+{
+  "name": "Familia Motera",
   "short_name": "Familia Motera",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#198754",
+  "background_color": "#000000",
+  "theme_color": "#0d6efd",
   "icons": [
     {
-      "src": "/static/icons/icon-192.png",
+      "src": "/static/img/logo-app.jpg",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/jpeg"
     },
     {
-      "src": "/static/icons/icon-512.png",
+      "src": "/static/img/logo-app.jpg",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/jpeg"
     }
   ]
 }

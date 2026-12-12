@@ -58,7 +58,7 @@
                     <select class="form-select" id="rol" name="rol" required>
                         <option value="admin" {% if (usuario.rol or '')|lower|trim in ['admin', 'administrador'] %}selected{% endif %}>Administrador</option>
                         <option value="recepcionista" {% if usuario.rol == 'recepcionista' %}selected{% endif %}>Recepcionista</option>
-                        <option value="mecanico" {% if usuario.rol == 'mecanico' %}selected{% endif %}>Mecánico</option>
+                        <option value="tecnico" {% if usuario.rol in ['tecnico', 'mecanico'] %}selected{% endif %}>T?cnico</option>
                         <option value="cliente" {% if usuario.rol == 'cliente' %}selected{% endif %}>Cliente</option>
                     </select>
                 </div>

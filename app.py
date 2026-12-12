@@ -870,14 +870,14 @@ def init_db():
                 db.session.add(recepcionista)
                 print("Usuario recepcionista creado")
 
-            if not Usuario.query.filter_by(nombre_usuario='mecanico').first():
-                mecanico = Usuario(
-                    nombre_usuario='mecanico',
-                    rol='mecanico'
+            if not Usuario.query.filter_by(nombre_usuario='tecnico').first():
+                tecnico = Usuario(
+                    nombre_usuario='tecnico',
+                    rol='tecnico'
                 )
-                mecanico.set_password('mecanico123')
-                db.session.add(mecanico)
-                print("Usuario mecánico creado")
+                tecnico.set_password('tecnico123')
+                db.session.add(tecnico)
+                print("Usuario tecnico creado")
 
             db.session.commit()
 
@@ -975,7 +975,7 @@ def login():
                 return redirect(url_for('admin_panel'))
             elif user.rol.lower() == 'recepcionista':
                 return redirect(url_for('panel_recepcionista'))
-            elif user.rol.lower() == 'mecanico':
+            elif user.rol.lower() == 'tecnico':
                 return redirect(url_for('panel_mecanico'))
         else:
             print("Login fallido - Usuario no encontrado o contraseña incorrecta")
@@ -1021,15 +1021,33 @@ def admin_panel():
     OrdenTrabajo.fecha_inicio.desc()
     ).all()
 
-    citas_pendientes = ReservaServicio.query.filter_by(
-        estado='Pendiente'
-    ).order_by(
+    todas_las_ordenes = OrdenTrabajo.query.with_entities(OrdenTrabajo.estado).all()
+
+    citas_query = ReservaServicio.query.filter_by(estado='Pendiente')
+    facturas_query = Factura.query.join(
+        OrdenTrabajo, Factura.orden_trabajo_id == OrdenTrabajo.id
+    ).join(
+        ReservaServicio, OrdenTrabajo.reserva_servicio_id == ReservaServicio.id
+    )
+
+    if buscar:
+        citas_query = citas_query.filter(
+            ReservaServicio.nombre_cliente.ilike(f"%{buscar}%")
+        )
+        facturas_query = facturas_query.filter(
+            ReservaServicio.nombre_cliente.ilike(f"%{buscar}%")
+        )
+
+    citas_pendientes = citas_query.order_by(
         ReservaServicio.fecha_hora
     ).all()
 
-    facturas = Factura.query.order_by(
+    facturas = facturas_query.order_by(
         Factura.fecha_emision.desc()
     ).all()
+
+    todas_las_facturas = Factura.query.with_entities(Factura.estado).all()
+    total_citas_pendientes = ReservaServicio.query.filter_by(estado='Pendiente').count()
 
     ultimas_ordenes = OrdenTrabajo.query.order_by(
         OrdenTrabajo.id.desc()
@@ -1052,26 +1070,26 @@ def admin_panel():
 
     stats = {
         'ordenes_activas': len([
-            o for o in ordenes_trabajo
+            o for o in todas_las_ordenes
             if o.estado in ['Pendiente', 'En Proceso']
         ]),
         'ordenes_finalizadas': len([
-    o for o in ordenes_trabajo
+    o for o in todas_las_ordenes
     if o.estado in [
         'Completado',
         'Finalizada',
         'Finalizado sin servicios'
     ]
     ]),
-        'citas_pendientes': len(citas_pendientes),
+        'citas_pendientes': total_citas_pendientes,
         'facturas_pendientes': len([
-            f for f in facturas if f.estado == 'Pendiente'
+            f for f in todas_las_facturas if f.estado == 'Pendiente'
         ]),
         'facturas_pagadas': len([
-            f for f in facturas if f.estado == 'Pagada'
+            f for f in todas_las_facturas if f.estado == 'Pagada'
         ]),
         'facturas_anuladas': len([
-            f for f in facturas if f.estado == 'Anulada'
+            f for f in todas_las_facturas if f.estado == 'Anulada'
         ])
     }
 
@@ -1564,7 +1582,7 @@ def rechazar_repuesto(solicitud_id):
         return redirect(url_for('panel_recepcionista'))
 @app.route('/panel_mecanico')
 @login_required
-@roles_required('mecanico', 'admin', 'admin1', 'admin2')
+@roles_required('tecnico', 'admin', 'admin1', 'admin2')
 def panel_mecanico():
 
     ordenes_trabajo = OrdenTrabajo.query.filter_by(
@@ -1633,7 +1651,7 @@ def panel_mecanico():
 
 @app.route('/mecanico/ordenes/<estado>')
 @login_required
-@roles_required('mecanico')
+@roles_required('tecnico')
 def ordenes_mecanico(estado):
 
     estados_permitidos = {
@@ -1684,7 +1702,7 @@ def crear_orden_trabajo():
         ).all()
 
         mecanicos = Usuario.query.filter_by(
-            rol='mecanico'
+            rol='tecnico'
         ).all()
 
         return render_template(
@@ -1740,7 +1758,7 @@ def crear_orden_trabajo():
 
         mecanico = Usuario.query.filter_by(
             id=mecanico_id,
-            rol='mecanico'
+            rol='tecnico'
         ).first()
 
         if not mecanico:
@@ -1863,7 +1881,7 @@ def aplicar_cierre_orden(orden, nuevo_estado):
 
 @app.route('/actualizar_estado_orden/<int:orden_id>', methods=['POST'])
 @login_required
-@roles_required('mecanico')
+@roles_required('tecnico')
 def actualizar_estado_orden(orden_id):
 
     try:
@@ -2750,7 +2768,7 @@ def get_motocicletas(cliente_id):
 
 @app.route('/editar_orden_trabajo/<int:orden_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
+@roles_required('admin', 'recepcionista', 'tecnico', 'admin1', 'admin2')
 def editar_orden_trabajo(orden_id):
 
     orden = OrdenTrabajo.query.options(
@@ -2762,7 +2780,7 @@ def editar_orden_trabajo(orden_id):
 
     # El mecanico solo puede acceder a sus propias ordenes.
     if (
-        current_user.rol == 'mecanico'
+        current_user.rol == 'tecnico'
         and orden.mecanico_id != current_user.id
     ):
         return jsonify({
@@ -2909,7 +2927,7 @@ def editar_orden_trabajo(orden_id):
 # ==========================
 
     mecanicos = Usuario.query.filter_by(
-        rol='mecanico'
+        rol='tecnico'
     ).all()
 
     servicios = Servicio.query.all()
@@ -2923,7 +2941,7 @@ def editar_orden_trabajo(orden_id):
 
 @app.route('/agregar_servicio_adicional/<int:orden_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
+@roles_required('admin', 'recepcionista', 'tecnico', 'admin1', 'admin2')
 def agregar_servicio_adicional(orden_id):
     try:
         data = request.get_json()
@@ -2937,7 +2955,7 @@ def agregar_servicio_adicional(orden_id):
         ).get_or_404(orden_id)
         servicio = Servicio.query.get_or_404(servicio_id)
         if (
-            current_user.rol == 'mecanico'
+            current_user.rol == 'tecnico'
             and orden.mecanico_id != current_user.id
         ):
             return jsonify({
@@ -2978,13 +2996,13 @@ def agregar_servicio_adicional(orden_id):
 
 @app.route('/eliminar_servicio_adicional/<int:orden_id>/<int:servicio_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2')
+@roles_required('admin', 'recepcionista', 'tecnico', 'admin1', 'admin2')
 def eliminar_servicio_adicional(orden_id, servicio_id):
     try:
         orden = OrdenTrabajo.query.get_or_404(orden_id)
         servicio = Servicio.query.get_or_404(servicio_id)
         if (
-            current_user.rol == 'mecanico'
+            current_user.rol == 'tecnico'
             and orden.mecanico_id != current_user.id
         ):
             return jsonify({
@@ -3137,9 +3155,11 @@ def editar_usuario(usuario_id):
             'admin1': 'admin1',
             'admin2': 'admin2',
             'recepcionista': 'recepcionista',
-            'mecanico': 'mecanico',
-            'mec?nico': 'mecanico',
-            'cliente': 'cliente',
+            'tecnico': 'tecnico',
+            't?cnico': 'tecnico',
+            'mecanico': 'tecnico',
+            'mec?nico': 'tecnico',
+            'mec?nico': 'tecnico',
         }
         rol_normalizado = mapa_roles.get(rol, rol)
 
@@ -3148,21 +3168,24 @@ def editar_usuario(usuario_id):
         if not es_admin_principal and usuario.id != current_user.id:
             return jsonify({'error': 'Solo el administrador principal puede editar otros usuarios o roles.'}), 403
 
-        roles_validos = ['admin', 'admin1', 'admin2', 'recepcionista', 'mecanico', 'cliente']
+        roles_validos = ['admin', 'admin1', 'admin2', 'recepcionista', 'tecnico']
         if not nombre_usuario or rol_normalizado not in roles_validos:
             return jsonify({
                 'error': f'Verifica el nombre y el rol (usuario={nombre_usuario!r}, rol={rol_raw!r}).'
             }), 400
 
-        es_cuenta_admin_protegida = (
-            (usuario.nombre_usuario or '').strip().lower() == 'admin'
-            or (usuario.rol or '').strip().lower() == 'admin'
+        nombre_usuario_actual = (usuario.nombre_usuario or '').strip().lower()
+        nombre_completo_actual = (usuario.nombre_completo or '').strip().lower()
+
+        es_mi_cuenta_admin_blindada = (
+            nombre_usuario_actual == 'admin'
+            and ('yair' in nombre_completo_actual and 'cabrales' in nombre_completo_actual)
         )
-        if es_cuenta_admin_protegida:
-            if rol_normalizado != 'admin':
-                return jsonify({'error': 'No se puede cambiar el rol de la cuenta admin.'}), 403
-            if nombre_usuario.lower() != 'admin':
-                return jsonify({'error': 'No se puede renombrar el usuario admin.'}), 403
+        if es_mi_cuenta_admin_blindada:
+            if rol_normalizado not in ('admin', 'administrador'):
+                return jsonify({'error': 'No se puede cambiar el rol de tu cuenta admin.'}), 403
+            if nombre_usuario.strip().lower() != 'admin':
+                return jsonify({'error': 'No se puede renombrar tu cuenta admin.'}), 403
 
         existente = Usuario.query.filter(
             Usuario.nombre_usuario == nombre_usuario,
@@ -3392,7 +3415,7 @@ def editar_repuesto(repuesto_id):
 
 @app.route('/eliminar_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
+@roles_required('admin', 'recepcionista', 'tecnico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
 def eliminar_repuesto(solicitud_id):
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
 
@@ -3401,7 +3424,7 @@ def eliminar_repuesto(solicitud_id):
         return redirect(url_for('ver_orden_trabajo', orden_id=solicitud.orden_trabajo_id))
 
     # Si el usuario actual es un mecánico, aplicamos restricciones de seguridad lógica
-    if current_user.rol.lower() == 'mecanico':
+    if current_user.rol.lower() == 'tecnico':
         if solicitud.estado != 'Solicitado':
             flash('Solo puedes eliminar solicitudes de repuestos que estén pendientes ("Solicitado").', 'warning')
             return redirect(request.referrer or url_for('panel_mecanico'))
@@ -3442,7 +3465,7 @@ def eliminar_repuesto_catalogo(repuesto_id):
 
 @app.route('/eliminar_solicitud_repuesto/<int:solicitud_id>', methods=['POST'])
 @login_required
-@roles_required('admin', 'recepcionista', 'mecanico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
+@roles_required('admin', 'recepcionista', 'tecnico', 'admin1', 'admin2') # <--- Cambiado para dar soporte a todos los roles
 def eliminar_solicitud_repuesto(solicitud_id):
     solicitud = RepuestoOrdenTrabajo.query.get_or_404(solicitud_id)
 
@@ -3451,7 +3474,7 @@ def eliminar_solicitud_repuesto(solicitud_id):
         return redirect(url_for('ver_orden_trabajo', orden_id=solicitud.orden_trabajo_id))
 
     # Si el usuario actual es un mecánico, aplicamos restricciones de seguridad lógica
-    if current_user.rol.lower() == 'mecanico':
+    if current_user.rol.lower() == 'tecnico':
         if solicitud.estado != 'Solicitado':
             flash('Solo se pueden eliminar solicitudes pendientes.', 'warning')
             return redirect(url_for('ver_orden_trabajo', orden_id=solicitud.orden_trabajo_id))
@@ -3904,7 +3927,7 @@ def buscar_recibos_caja():
 
 @app.route('/mecanico/solicitar_repuesto/<int:orden_id>', methods=['GET', 'POST'])
 @login_required
-@roles_required('mecanico')
+@roles_required('tecnico')
 def solicitar_repuesto(orden_id):
 
     orden = OrdenTrabajo.query.get_or_404(orden_id)
@@ -3997,7 +4020,7 @@ def solicitar_repuesto(orden_id):
 
 @app.route('/mecanico/ver_orden/<int:orden_id>')
 @login_required
-@roles_required('mecanico', 'admin', 'recepcionista', 'admin1', 'admin2')
+@roles_required('tecnico', 'admin', 'recepcionista', 'admin1', 'admin2')
 def ver_orden_trabajo(orden_id):
 
     orden = OrdenTrabajo.query.options(
@@ -4009,7 +4032,7 @@ def ver_orden_trabajo(orden_id):
     ).get_or_404(orden_id)
 
     # Los mecánicos solamente pueden ver sus propias órdenes
-    if current_user.rol == 'mecanico':
+    if current_user.rol == 'tecnico':
 
         if orden.mecanico_id != current_user.id:
 

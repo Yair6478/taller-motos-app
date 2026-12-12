@@ -27,7 +27,7 @@
 <!-- BUSCADOR GLOBAL -->
     <div class="card shadow-sm mb-4 border-0">
         <div class="card-body">
-            <form method="GET" action="{{ url_for('admin_panel') }}">
+            <form method="GET" action="{{ url_for('admin_panel') }}#resultados-busqueda">
                 <div class="input-group input-group-lg">
                     <span class="input-group-text bg-primary text-white">
                         <i class="fas fa-search"></i>
@@ -43,6 +43,19 @@
                     </button>
                 </div>
             </form>
+            {% if request.args.get('buscar') %}
+            <div class="alert alert-info d-flex flex-wrap justify-content-between align-items-center mt-3 mb-0">
+                <div>
+                    Resultados para <strong>"{{ request.args.get('buscar') }}"</strong>:
+                    <strong>{{ ordenes_trabajo|length }}</strong> orden(es),
+                    <strong>{{ citas_pendientes|length }}</strong> cita(s) pendiente(s) y
+                    <strong>{{ facturas|length }}</strong> factura(s).
+                </div>
+                <a href="{{ url_for('admin_panel') }}" class="btn btn-sm btn-outline-secondary mt-2 mt-sm-0">
+                    Limpiar búsqueda
+                </a>
+            </div>
+            {% endif %}
         </div>
     </div>
 
@@ -521,7 +534,7 @@
     </div>
 
     <!-- Gestión de Usuarios -->
-    <div class="card mb-4">
+    <div id="resultados-busqueda" class="card mb-4">
         <div class="card-header bg-danger text-white">
             <h5 class="card-title mb-0"><i class="fas fa-users"></i> Gestión de Usuarios</h5>
         </div>
@@ -554,7 +567,7 @@
                                 <option value="">Seleccionar rol</option>
                                 <option value="admin">Administrador</option>
                                 <option value="recepcionista">Recepcionista</option>
-                                <option value="mecanico">Mecánico</option>
+                                <option value="tecnico">Técnico</option>
                             </select>
                         </div>
                     </div>
